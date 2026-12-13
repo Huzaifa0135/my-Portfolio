@@ -14,6 +14,7 @@ export function ResilientImage({
   className = '',
   fallbackLabel,
 }: ResilientImageProps) {
+  // Sirf track karna hai ke image load hui ya nahi
   const [hasError, setHasError] = useState(false);
 
   if (hasError) {
@@ -33,7 +34,7 @@ export function ResilientImage({
 
   return (
     <img
-      src={src}
+      src={src} // <--- Direct src use karein, koi BASE_URL add na karein
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}

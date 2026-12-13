@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import profileImage from '../../assets/images/profile.png'; // <--- Import yahan hai
 import { ArrowRight, Layers, Server } from 'lucide-react';
 import { PORTFOLIO_PROFILE } from '../../data/portfolio';
 import { useTypewriter } from '../../hooks/useTypewriter';
@@ -101,7 +102,7 @@ export function Hero() {
               <div className="relative w-full h-full rounded-full p-2 border border-[#FF3B2F]/50 bg-[var(--bg-surface)] shadow-[0_0_70px_-14px_rgba(255,59,47,0.5)]">
                 <div className="w-full h-full rounded-full overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]">
                   <ResilientImage
-                    src={PORTFOLIO_PROFILE.portraitImage}
+                    src={profileImage} // <--- YAHAN UPDATE KIYA HAI
                     alt="Portrait of Muhammad Huzaifa, Full Stack and MERN Stack Developer"
                     fallbackLabel="Muhammad Huzaifa"
                     className="w-full h-full object-cover object-top"
@@ -151,4 +152,4 @@ export function Hero() {
       </div>
     </section>
   );
-}
+};

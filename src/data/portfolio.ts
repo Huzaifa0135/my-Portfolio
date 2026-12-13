@@ -14,12 +14,12 @@ export interface ServiceItem {
   title: string;
   description: string;
   iconName:
-    | 'Layers'
-    | 'Code2'
-    | 'Server'
-    | 'Layout'
-    | 'Gauge'
-    | 'Wrench';
+  | 'Layers'
+  | 'Code2'
+  | 'Server'
+  | 'Layout'
+  | 'Gauge'
+  | 'Wrench';
   deliverables: string[];
   turnaround: string;
 }
@@ -61,7 +61,8 @@ export const PORTFOLIO_PROFILE = {
     'I specialize in building complete web applications from database schema design to responsive frontend interfaces. My focus is on writing clean, maintainable code with modern JavaScript, TypeScript, and the MERN stack to deliver dependable digital products.',
   aboutSecondaryBio:
     'From institutional portals and real-estate search platforms to interactive UI systems and core C++ problem-solving, I pair solid engineering fundamentals with thoughtful visual design.',
- portraitImage: '/my-Portfolio/profile.png',};
+  portraitImage: `${import.meta.env.BASE_URL}profile.png`,
+};
 
 export const NAV_LINKS: NavLinkItem[] = [
   { label: 'Home', href: '#home' },
