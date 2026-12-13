@@ -1,3 +1,4 @@
+import { WhatsAppButton } from './components/ui/WhatsAppButton';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check } from 'lucide-react';
@@ -73,6 +74,14 @@ export default function App() {
         <Services onSelectServiceForContact={handleSelectServiceForContact} />
         <Projects />
         <Contact prefilledSubject={prefilledSubject} />
+        <div className="min-h-screen bg-[var(--bg-primary)]">
+      {/* ... aapke baqi components (Navbar, Hero, About etc) ... */}
+      
+      <Footer /> {/* Agar footer hai to */}
+      
+      {/* WhatsApp Button Yahan Add Karein */}
+      <WhatsAppButton />
+    </div>
       </main>
 
       <Footer />
