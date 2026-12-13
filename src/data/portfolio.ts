@@ -61,8 +61,7 @@ export const PORTFOLIO_PROFILE = {
     'I specialize in building complete web applications from database schema design to responsive frontend interfaces. My focus is on writing clean, maintainable code with modern JavaScript, TypeScript, and the MERN stack to deliver dependable digital products.',
   aboutSecondaryBio:
     'From institutional portals and real-estate search platforms to interactive UI systems and core C++ problem-solving, I pair solid engineering fundamentals with thoughtful visual design.',
- portraitImage: '/my-Portfolio/assets/aistudio/Tech_Developer_Portrait_with_Neon_Accents_e7a04f42.png',
-};
+ portraitImage: '/my-Portfolio/profile.png',};
 
 export const NAV_LINKS: NavLinkItem[] = [
   { label: 'Home', href: '#home' },
