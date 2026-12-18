@@ -1,20 +1,72 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Portfolio Website
 
-# Run and deploy your AI Studio app
+A modern, responsive personal portfolio website built to showcase my work, skills, and experience as a developer. Designed with clean aesthetics and smooth user interactions, this project serves as a central hub for visitors to learn about me and explore my projects.
 
-This contains everything you need to run your app locally.
+🔗 **Live Demo:** [https://huzaifa0135.github.io/my-Portfolio/](https://huzaifa0135.github.io/my-Portfolio/)
 
-View your app in AI Studio: https://ai.studio/apps/8aa6ecac-7c91-4c3e-a4f2-f31d8b9de1e3
+## Features
 
-## Run Locally
+- **Responsive Design** — Fully optimized for desktop, tablet, and mobile devices
+- **Modern UI/UX** — Clean layout with intuitive navigation and smooth transitions
+- **Project Showcase** — Dedicated section highlighting featured projects with descriptions and links
+- **About Me** — Personal introduction, background, and professional journey
+- **Skills & Technologies** — Visual representation of technical skills and tools
+- **Contact Section** — Easy way for visitors to get in touch
+- **Fast Performance** — Lightweight build optimized for quick load times
 
-**Prerequisites:**  Node.js
+## Tech Stack
 
+- **Frontend:** React, TypeScript, Vite
+- **Styling:** Tailwind CSS
+- **Deployment:** GitHub Pages
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Getting Started
+
+### Prerequisites
+
+- Node.js (v18 or higher)
+
+### Installation
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/huzaifa0135/my-Portfolio.git
+   ```
+
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+3. Run the development server:
+   ```bash
+   npm run dev
+   ```
+
+4. Open [http://localhost:5173](http://localhost:5173) in your browser
+
+### Build for Production
+
+```bash
+npm run build
+```
+
+## Project Structure
+
+```
+├── src/
+│   ├── components/     # Reusable UI components
+│   ├── sections/       # Page sections (Hero, About, Projects, Contact)
+│   ├── assets/         # Images, icons, and static files
+│   └── styles/         # Global styles and theme configuration
+├── public/             # Public static assets
+└── index.html          # Entry HTML file
+```
+
+## Customization
+
+This portfolio is designed to be easily customizable. Content such as project listings, skills, and personal information can be updated in the corresponding data files within the `src/` directory.
+
+## License
+
+This project is open source and available for reference and learning purposes.
