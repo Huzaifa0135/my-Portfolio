@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react';
 import {
   ArrowUpRight,
   Check,
@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { SERVICES_LIST, type ServiceItem } from '../../data/portfolio';
-import { fadeSlideUp, staggerContainer } from '../../lib/motionVariants';
+import { EASE_OUT_EXPO, fadeSlideUp } from '../../lib/motionVariants';
 
 const SERVICE_ICONS: Record<ServiceItem['iconName'], typeof Layers> = {
   Layers,
@@ -23,12 +23,40 @@ const SERVICE_ICONS: Record<ServiceItem['iconName'], typeof Layers> = {
   Wrench,
 };
 
+/** Entrance direction by grid column: left from left, middle rises, right from right. */
+function serviceCardVariants(index: number, reducedMotion: boolean): Variants {
+  if (reducedMotion) {
+    return { hidden: { opacity: 1 }, visible: { opacity: 1 } };
+  }
+  const column = index % 3;
+  const hidden =
+    column === 0
+      ? { opacity: 0, x: -64 }
+      : column === 2
+        ? { opacity: 0, x: 64 }
+        : { opacity: 0, y: 36 };
+  return {
+    hidden,
+    visible: {
+      opacity: 1,
+      x: 0,
+      y: 0,
+      transition: {
+        duration: 0.85,
+        ease: EASE_OUT_EXPO,
+        delay: (index % 3) * 0.09 + Math.floor(index / 3) * 0.12,
+      },
+    },
+  };
+}
+
 interface ServicesProps {
   onSelectServiceForContact: (serviceTitle: string) => void;
 }
 
 export function Services({ onSelectServiceForContact }: ServicesProps) {
   const [activeService, setActiveService] = useState<ServiceItem | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     if (!activeService) return;
@@ -44,7 +72,7 @@ export function Services({ onSelectServiceForContact }: ServicesProps) {
   return (
     <section
       id="services"
-      className="py-20 lg:py-28 border-t border-[var(--border-subtle)]"
+      className="overflow-x-clip py-20 lg:py-28 border-t border-[var(--border-subtle)]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
@@ -66,19 +94,16 @@ export function Services({ onSelectServiceForContact }: ServicesProps) {
           </p>
         </motion.div>
 
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.1 }}
-          className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-        >
-          {SERVICES_LIST.map((service) => {
+        <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+          {SERVICES_LIST.map((service, index) => {
             const IconComponent = SERVICE_ICONS[service.iconName];
             return (
               <motion.article
                 key={service.id}
-                variants={fadeSlideUp}
+                variants={serviceCardVariants(index, !!prefersReducedMotion)}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: false, amount: 0.15 }}
                 className="group bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-8 flex flex-col transition-all duration-200 hover:-translate-y-1.5 hover:border-[#FF3B2F]/60 hover:shadow-[0_18px_40px_-18px_rgba(255,59,47,0.35)]"
               >
                 <div className="w-12 h-12 rounded-xl bg-[#FF3B2F]/12 text-[#FF3B2F] flex items-center justify-center shrink-0 transition-colors duration-200 group-hover:bg-[#FF3B2F] group-hover:text-white">
@@ -106,7 +131,7 @@ export function Services({ onSelectServiceForContact }: ServicesProps) {
               </motion.article>
             );
           })}
-        </motion.div>
+        </div>
       </div>
 
       {/* Service Scope Modal */}

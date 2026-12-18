@@ -1,4 +1,4 @@
-import { Github, Linkedin, Mail, Twitter } from 'lucide-react';
+import { Github, Mail } from 'lucide-react';
 import { PORTFOLIO_PROFILE } from '../../data/portfolio';
 
 export function Footer() {
@@ -7,18 +7,8 @@ export function Footer() {
   const socialLinks = [
     {
       label: 'GitHub',
-      href: 'https://github.com',
+      href: PORTFOLIO_PROFILE.githubUrl,
       icon: Github,
-    },
-    {
-      label: 'LinkedIn',
-      href: 'https://linkedin.com',
-      icon: Linkedin,
-    },
-    {
-      label: 'Twitter',
-      href: 'https://x.com',
-      icon: Twitter,
     },
     {
       label: 'Email',

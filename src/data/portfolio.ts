@@ -36,32 +36,40 @@ export interface ProjectItem {
   category: string;
   year: string;
   description: string;
-  image?: string;
+  imageWebp?: string;
+  imageJpg?: string;
+  imageAlt?: string;
   previewKind: ProjectPreviewKind;
   techStack: string[];
   highlights: string[];
   codeSummary: string;
-  repoUrl: string;
-  liveUrl: string;
+  repoUrl?: string;
+  liveUrl?: string;
 }
 
 export const PORTFOLIO_PROFILE = {
   brandFirst: 'Huzaifa',
   brandSecond: 'Dev',
   fullName: 'Muhammad Huzaifa',
-  roles: ['Full Stack Developer', 'MERN Stack Developer'],
-  email: 'shuzaifaa786@gmail.com',
+  roles: ['MERN Stack Developer', 'Full Stack Developer'],
+  email: 'huzaifaofficial135@gmail.com',
   location: 'Bhakkar, Pakistan',
   availability: 'Available for Projects & Roles',
-  githubUrl: 'https://github.com',
-  linkedinUrl: 'https://linkedin.com',
+  githubUrl: 'https://github.com/huzaifa0135',
+  whatsappUrl: 'https://wa.me/923341365005',
+  phone: '+92 334 1365005',
+  portfolioUrl: 'https://huzaifa0135.github.io/my-Portfolio/',
+  cvPdfUrl: `${import.meta.env.BASE_URL}assets/Muhammad-Huzaifa-CV.pdf`,
   heroBio:
     'I engineer fast, scalable full-stack web applications and crisp user interfaces with MongoDB, Express, React, and Node.js—built for real-world reliability and clean user flow.',
   aboutBio:
     'I specialize in building complete web applications from database schema design to responsive frontend interfaces. My focus is on writing clean, maintainable code with modern JavaScript, TypeScript, and the MERN stack to deliver dependable digital products.',
   aboutSecondaryBio:
     'From institutional portals and real-estate search platforms to interactive UI systems and core C++ problem-solving, I pair solid engineering fundamentals with thoughtful visual design.',
-  portraitImage: `${import.meta.env.BASE_URL}profile.png`,
+  portraitWebp: `${import.meta.env.BASE_URL}assets/profile.webp`,
+  portraitWebpSmall: `${import.meta.env.BASE_URL}assets/profile-480.webp`,
+  portraitJpg: `${import.meta.env.BASE_URL}assets/profile.jpg`,
+  portraitJpgSmall: `${import.meta.env.BASE_URL}assets/profile-480.jpg`,
 };
 
 export const NAV_LINKS: NavLinkItem[] = [
@@ -73,26 +81,10 @@ export const NAV_LINKS: NavLinkItem[] = [
 ];
 
 export const ABOUT_STATS: StatItem[] = [
-  {
-    value: '55+',
-    label: 'Projects Completed',
-    detail: 'Web portals, MERN apps, and production interfaces',
-  },
-  {
-    value: '99+',
-    label: 'Happy Clients',
-    detail: 'Founders, businesses, and teams served worldwide',
-  },
-  {
-    value: '100%',
-    label: 'Satisfaction',
-    detail: 'Focused on clarity, precision, and clean delivery',
-  },
-  {
-    value: '24/7',
-    label: 'Support',
-    detail: 'Responsive maintenance and technical assistance',
-  },
+  { value: '4', label: 'Featured Projects', detail: 'Institutional portal, real-estate platform, portfolio, and C++ simulator' },
+  { value: '6', label: 'Services Offered', detail: 'Full-stack, frontend, backend/API, UI/UX, performance, and bug fixing' },
+  { value: '10+', label: 'Core Technologies', detail: 'React, Next.js, Node.js, Express, MongoDB, TypeScript, and more' },
+  { value: 'UTC+5', label: 'Bhakkar, Pakistan', detail: 'Available for projects and roles' },
 ];
 
 export const SERVICES_LIST: ServiceItem[] = [
@@ -183,7 +175,9 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     category: 'Institutional Web Portal',
     year: '2026',
     description: 'A modern web portal for Govt. College of Technology Bhakkar.',
-    image: '/assets/aistudio/college-side-view_9b863c62.jpg',
+    imageWebp: `${import.meta.env.BASE_URL}assets/projects/gct-website.webp`,
+    imageJpg: `${import.meta.env.BASE_URL}assets/projects/gct-website.jpg`,
+    imageAlt: 'Government College of Technology Bhakkar campus building',
     previewKind: 'image',
     techStack: ['React', 'Tailwind', 'Vite'],
     highlights: [
@@ -193,8 +187,6 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     ],
     codeSummary:
       'Built with React, Tailwind CSS, and Vite using reusable card grids, accessible navigation landmarks, and lightweight asset loading.',
-    repoUrl: 'https://github.com',
-    liveUrl: 'https://gct-bhakkar-portal.example.com',
   },
   {
     id: 'easyproperty-web-portal',
@@ -203,7 +195,10 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     year: '2026',
     description:
       'A real estate listing platform with property search and filters.',
-    previewKind: 'easyproperty',
+    imageWebp: `${import.meta.env.BASE_URL}assets/projects/easyproperty-propertytrust.webp`,
+    imageJpg: `${import.meta.env.BASE_URL}assets/projects/easyproperty-propertytrust.jpg`,
+    imageAlt: 'PropertyTrust AI real-estate platform UI/UX showcase board',
+    previewKind: 'image',
     techStack: ['React', 'Node.js', 'MongoDB'],
     highlights: [
       'Multi-criteria filtering by city, price range, area, and listing type',
@@ -212,8 +207,6 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     ],
     codeSummary:
       'MERN architecture pairing a filterable React storefront with Express search endpoints and Mongoose property schemas.',
-    repoUrl: 'https://github.com',
-    liveUrl: 'https://easyproperty-portal.example.com',
   },
   {
     id: 'personal-portfolio',
@@ -221,9 +214,12 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     category: 'Developer Showcase',
     year: '2026',
     description:
-      'This very portfolio website built with React and Tailwind CSS.',
-    previewKind: 'portfolio',
-    techStack: ['React', 'Framer Motion', 'Tailwind'],
+      'Personal portfolio website with dark/light theme, animated sections, and a CV page.',
+    imageWebp: `${import.meta.env.BASE_URL}assets/projects/personal-portfolio.webp`,
+    imageJpg: `${import.meta.env.BASE_URL}assets/projects/personal-portfolio.jpg`,
+    imageAlt: 'Screenshot of Muhammad Huzaifa personal portfolio hero section',
+    previewKind: 'image',
+    techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Vite'],
     highlights: [
       'Dual Dark/Light theme system powered by CSS variables and localStorage',
       'Custom infinite typewriter hook and compositor-only Framer Motion reveals',
@@ -231,8 +227,6 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     ],
     codeSummary:
       'Crafted with React, Framer Motion, Lucide icons, and Tailwind CSS v4 semantic tokens for responsive desktop and mobile viewports.',
-    repoUrl: 'https://github.com',
-    liveUrl: '#home',
   },
   {
     id: 'easypaisa-cli-cpp',
@@ -240,7 +234,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     category: 'Console Banking Simulator',
     year: '2025',
     description:
-      'A console-based C++ application simulating EasyPaisa transactions.',
+      'Academic C++ console banking simulator built for OOP practice. Not affiliated with EasyPaisa.',
     previewKind: 'easypaisa',
     techStack: ['C++', 'OOP'],
     highlights: [
@@ -250,54 +244,5 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     ],
     codeSummary:
       'Structured C++ console application applying encapsulation, inheritance, and menu-driven state validation for financial workflows.',
-    repoUrl: 'https://github.com',
-    liveUrl: '#projects',
   },
 ];
-
-export function triggerCVDownload(): void {
-  const cvMarkup = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>Muhammad Huzaifa — Full Stack & MERN Stack Developer CV</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 820px; margin: 40px auto; padding: 0 24px; color: #111; line-height: 1.6; }
-    h1 { margin-bottom: 4px; color: #111; }
-    .accent { color: #FF3B2F; font-weight: 700; }
-    .meta { color: #555; font-size: 14px; margin-bottom: 24px; border-bottom: 2px solid #FF3B2F; padding-bottom: 12px; }
-    h2 { font-size: 16px; text-transform: uppercase; letter-spacing: 0.06em; color: #FF3B2F; margin-top: 28px; }
-    ul { padding-left: 20px; }
-  </style>
-</head>
-<body>
-  <h1>Muhammad Huzaifa <span class="accent">| Huzaifa Dev</span></h1>
-  <div class="meta">Full Stack Developer · MERN Stack Developer · Bhakkar, Pakistan · shuzaifaa786@gmail.com</div>
-  <h2>Profile</h2>
-  <p>Full Stack & MERN Stack Developer specializing in complete web portals, responsive React & Tailwind CSS interfaces, Node.js/Express APIs, MongoDB data architecture, and C++ object-oriented systems.</p>
-  <h2>Core Stack</h2>
-  <ul>
-    <li>Frontend: React, Vite, TypeScript, Tailwind CSS, Framer Motion</li>
-    <li>Backend: Node.js, Express.js, REST APIs, Authentication</li>
-    <li>Database & Languages: MongoDB, JavaScript (ES6+), C++, OOP</li>
-  </ul>
-  <h2>Featured Projects</h2>
-  <ul>
-    <li><strong>GCT Website</strong> — Modern web portal for Govt. College of Technology Bhakkar (React, Tailwind, Vite).</li>
-    <li><strong>EasyProperty Web Portal</strong> — Real estate listing platform with property search and filters (React, Node.js, MongoDB).</li>
-    <li><strong>Personal Portfolio</strong> — Responsive dual-theme portfolio with Framer Motion animations (React, Framer Motion, Tailwind).</li>
-    <li><strong>EasyPaisa Command Line (C++)</strong> — Console-based C++ application simulating EasyPaisa transactions (C++, OOP).</li>
-  </ul>
-</body>
-</html>`;
-
-  const blob = new Blob([cvMarkup], { type: 'text/html;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'Muhammad_Huzaifa_CV.html';
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
