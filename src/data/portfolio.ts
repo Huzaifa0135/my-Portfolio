@@ -9,26 +9,29 @@ export interface StatItem {
   detail: string;
 }
 
+export type ServiceIconName =
+  | 'Code'
+  | 'Monitor'
+  | 'Server'
+  | 'PenTool'
+  | 'Zap'
+  | 'Wrench';
+
 export interface ServiceItem {
   id: string;
   title: string;
   description: string;
-  iconName:
-  | 'Layers'
-  | 'Code2'
-  | 'Server'
-  | 'Layout'
-  | 'Gauge'
-  | 'Wrench';
-  deliverables: string[];
-  turnaround: string;
+  iconName: ServiceIconName;
+  included: string[];
+  contactType: string;
 }
 
-export type ProjectPreviewKind =
-  | 'image'
-  | 'easyproperty'
-  | 'portfolio'
-  | 'easypaisa';
+export interface CaseStudySection {
+  heading: string;
+  paragraphs?: string[];
+  bullets?: string[];
+  checkBullets?: string[];
+}
 
 export interface ProjectItem {
   id: string;
@@ -39,12 +42,15 @@ export interface ProjectItem {
   imageWebp?: string;
   imageJpg?: string;
   imageAlt?: string;
-  previewKind: ProjectPreviewKind;
+  imageWidth?: number;
+  imageHeight?: number;
+  imagePositionTop?: boolean;
+  note?: string;
   techStack: string[];
-  highlights: string[];
-  codeSummary: string;
-  repoUrl?: string;
-  liveUrl?: string;
+  caseStudyTitle: string;
+  caseStudyMeta: string;
+  caseStudySections: CaseStudySection[];
+  caseStudyGithubLink?: boolean;
 }
 
 export const PORTFOLIO_PROFILE = {
@@ -54,18 +60,14 @@ export const PORTFOLIO_PROFILE = {
   roles: ['MERN Stack Developer', 'Full Stack Developer'],
   email: 'huzaifaofficial135@gmail.com',
   location: 'Bhakkar, Pakistan',
-  availability: 'Available for Projects & Roles',
+  availability: 'Available for projects & roles',
   githubUrl: 'https://github.com/huzaifa0135',
   whatsappUrl: 'https://wa.me/923341365005',
   phone: '+92 334 1365005',
   portfolioUrl: 'https://huzaifa0135.github.io/my-Portfolio/',
   cvPdfUrl: `${import.meta.env.BASE_URL}assets/Muhammad-Huzaifa-CV.pdf`,
-  heroBio:
-    'I engineer fast, scalable full-stack web applications and crisp user interfaces with MongoDB, Express, React, and Node.js—built for real-world reliability and clean user flow.',
-  aboutBio:
-    'I specialize in building complete web applications from database schema design to responsive frontend interfaces. My focus is on writing clean, maintainable code with modern JavaScript, TypeScript, and the MERN stack to deliver dependable digital products.',
-  aboutSecondaryBio:
-    'From institutional portals and real-estate search platforms to interactive UI systems and core C++ problem-solving, I pair solid engineering fundamentals with thoughtful visual design.',
+  heroLead:
+    'I build fast, responsive web applications with React on the front end and Node.js, Express & MongoDB behind them — from institutional portals to property platforms — with clean UI, secure APIs, and code that’s easy to maintain.',
   portraitWebp: `${import.meta.env.BASE_URL}assets/profile.webp`,
   portraitWebpSmall: `${import.meta.env.BASE_URL}assets/profile-480.webp`,
   portraitJpg: `${import.meta.env.BASE_URL}assets/profile.jpg`,
@@ -81,10 +83,30 @@ export const NAV_LINKS: NavLinkItem[] = [
 ];
 
 export const ABOUT_STATS: StatItem[] = [
-  { value: '4', label: 'Featured Projects', detail: 'Institutional portal, real-estate platform, portfolio, and C++ simulator' },
-  { value: '6', label: 'Services Offered', detail: 'Full-stack, frontend, backend/API, UI/UX, performance, and bug fixing' },
-  { value: '10+', label: 'Core Technologies', detail: 'React, Next.js, Node.js, Express, MongoDB, TypeScript, and more' },
-  { value: 'UTC+5', label: 'Bhakkar, Pakistan', detail: 'Available for projects and roles' },
+  {
+    value: '4',
+    label: 'Featured Projects',
+    detail:
+      'An institutional portal, a real-estate platform, this portfolio site, and a C++ banking simulator — detailed in the Projects section.',
+  },
+  {
+    value: '6',
+    label: 'Services Offered',
+    detail:
+      'Full-stack builds, React frontends, APIs, UI implementation, performance work, and bug fixing.',
+  },
+  {
+    value: '10+',
+    label: 'Core Technologies',
+    detail:
+      'React, Next.js, Node.js, Express, MongoDB, TypeScript, Tailwind CSS and more — the stack I actually ship with.',
+  },
+  {
+    value: 'UTC+5',
+    label: 'Bhakkar, Pakistan',
+    detail:
+      'Working remotely in the Asia/Karachi timezone, available for projects and developer roles.',
+  },
 ];
 
 export const SERVICES_LIST: ServiceItem[] = [
@@ -92,101 +114,144 @@ export const SERVICES_LIST: ServiceItem[] = [
     id: 'full-stack-development',
     title: 'Full Stack Development',
     description:
-      'End-to-end MERN stack web applications combining structured MongoDB schemas, Express APIs, and responsive React frontends.',
-    iconName: 'Layers',
-    deliverables: [
-      'Complete frontend and backend architecture',
-      'Authentication, role permissions & database modeling',
-      'Production deployment and environment configuration',
+      'Complete web applications, front to back, in the MERN stack.',
+    iconName: 'Code',
+    included: [
+      'React frontend with responsive layout',
+      'Node.js & Express backend with REST APIs',
+      'MongoDB data modelling',
+      'Authentication & protected routes where needed',
     ],
-    turnaround: '2–6 Weeks',
+    contactType: 'Full-stack web application',
   },
   {
     id: 'frontend-react',
-    title: 'Frontend (React)',
+    title: 'Frontend Development — React',
     description:
-      'Modular, interactive React interfaces styled with Tailwind CSS and smooth Framer Motion transitions across every screen size.',
-    iconName: 'Code2',
-    deliverables: [
-      'Reusable React component architecture',
-      'Responsive layouts for mobile, tablet & desktop',
-      'Clean state management and API integration',
+      'Fast, polished interfaces built as reusable components.',
+    iconName: 'Monitor',
+    included: [
+      'Component-based React builds with Vite',
+      'Tailwind CSS styling, mobile-first',
+      'Framer Motion interactions where they help',
+      'Forms, dashboards & listing interfaces',
     ],
-    turnaround: '1–3 Weeks',
+    contactType: 'Frontend / React build',
   },
   {
     id: 'backend-api',
-    title: 'Backend & API',
+    title: 'Backend & API Development',
     description:
-      'Secure, well-documented RESTful APIs built with Node.js and Express, backed by indexed MongoDB data pipelines.',
+      'Reliable APIs and data layers your frontend can depend on.',
     iconName: 'Server',
-    deliverables: [
-      'REST API endpoints with validation & error handling',
-      'JWT authentication & protected route middleware',
-      'Database indexing and query optimization',
+    included: [
+      'RESTful API design & implementation',
+      'Express routing & middleware',
+      'JWT authentication & authorisation',
+      'MongoDB schemas & queries',
     ],
-    turnaround: '1–3 Weeks',
+    contactType: 'Backend / API development',
   },
   {
     id: 'ui-ux-implementation',
     title: 'UI/UX Implementation',
     description:
-      'Pixel-accurate translation of design systems into accessible, high-contrast web interfaces with intuitive navigation.',
-    iconName: 'Layout',
-    deliverables: [
-      'Design token setup with Tailwind CSS variables',
-      'WCAG-compliant contrast and keyboard accessibility',
-      'Dark & Light theme system implementation',
+      'Turning designs and ideas into working, usable screens.',
+    iconName: 'PenTool',
+    included: [
+      'Pixel-faithful build from your design or brief',
+      'Accessible labels, focus states & semantics',
+      'Consistent spacing, type & colour system',
+      'Responsive behaviour at every width',
     ],
-    turnaround: '1–2 Weeks',
+    contactType: 'Something else',
   },
   {
     id: 'web-performance',
     title: 'Web Performance',
-    description:
-      'Auditing and optimizing bundle size, asset loading, and rendering bottlenecks for faster Core Web Vitals and snappy interactions.',
-    iconName: 'Gauge',
-    deliverables: [
-      'Code splitting and lazy-loaded route bundles',
-      'Image optimization & caching strategy',
-      'Render cycle profiling and layout shift fixes',
+    description: 'Making existing pages load faster and feel snappier.',
+    iconName: 'Zap',
+    included: [
+      'Load & rendering bottleneck review',
+      'Asset & bundle optimisation',
+      'Image and layout-shift fixes',
+      'Before / after checks on real devices',
     ],
-    turnaround: '3–7 Days',
+    contactType: 'Bug fixing / performance',
   },
   {
     id: 'bug-fixing',
     title: 'Bug Fixing',
     description:
-      'Rapid diagnosis and resolution of tricky frontend layout glitches, state race conditions, and backend API integration errors.',
+      'Tracking down what’s broken — and fixing the cause, not the symptom.',
     iconName: 'Wrench',
-    deliverables: [
-      'Root-cause debugging across React & Node.js',
-      'Cross-browser and mobile responsiveness fixes',
-      'Clean regression-safe patches and verification',
+    included: [
+      'Reproduction & root-cause diagnosis',
+      'Frontend, API & data-layer fixes',
+      'Clear explanation of what went wrong',
+      'Regression check on related flows',
     ],
-    turnaround: '1–3 Days',
+    contactType: 'Bug fixing / performance',
   },
+];
+
+export const CONTACT_PROJECT_TYPES: string[] = [
+  'Full-stack web application',
+  'Frontend / React build',
+  'Backend / API development',
+  'Website for a business or institution',
+  'Bug fixing / performance',
+  'Job opportunity / role',
+  'Something else',
 ];
 
 export const FEATURED_PROJECTS: ProjectItem[] = [
   {
     id: 'gct-website',
     title: 'GCT Website',
-    category: 'Institutional Web Portal',
+    category: 'Institutional Portal',
     year: '2026',
-    description: 'A modern web portal for Govt. College of Technology Bhakkar.',
+    description:
+      'A public-facing portal for Govt. College of Technology Bhakkar — one clear place for programs, admissions, and college news, instead of scattered notices and word of mouth.',
     imageWebp: `${import.meta.env.BASE_URL}assets/projects/gct-website.webp`,
     imageJpg: `${import.meta.env.BASE_URL}assets/projects/gct-website.jpg`,
-    imageAlt: 'Government College of Technology Bhakkar campus building',
-    previewKind: 'image',
-    techStack: ['React', 'Tailwind', 'Vite'],
-    highlights: [
-      'Department directories, admissions overview, and campus notices',
-      'Mobile-first responsive layout engineered for fast campus access',
-      'Clean Vite build pipeline with modular React section components',
+    imageAlt:
+      'Govt. College of Technology Bhakkar campus building — the college the GCT Website portal was built for',
+    imageWidth: 880,
+    imageHeight: 550,
+    techStack: ['React', 'Tailwind CSS', 'Vite'],
+    caseStudyTitle: 'GCT Website — Case study',
+    caseStudyMeta: 'Institutional Portal · 2026',
+    caseStudyGithubLink: true,
+    caseStudySections: [
+      {
+        heading: 'The problem',
+        paragraphs: [
+          'Govt. College of Technology Bhakkar needed a single, trustworthy place online for programs, admissions, and college information — accessible to students and families who mostly arrive on mobile phones.',
+        ],
+      },
+      {
+        heading: 'What I built',
+        checkBullets: [
+          'Academic program catalog organised by department',
+          'Admissions inquiry forms for prospective students',
+          'Faculty directory and a campus news area',
+          'Mobile-first, responsive layout throughout',
+        ],
+      },
+      {
+        heading: 'How it’s built',
+        paragraphs: [
+          'React with Tailwind CSS, bundled with Vite for fast loads. The interface is component-based so departments, programs, and news items can be updated consistently. The photo on the project card shows the GCT Bhakkar campus building itself.',
+        ],
+      },
+      {
+        heading: 'Status',
+        paragraphs: [
+          'Repository and live links will be added here once published. In the meantime, you can see my other work on GitHub.',
+        ],
+      },
     ],
-    codeSummary:
-      'Built with React, Tailwind CSS, and Vite using reusable card grids, accessible navigation landmarks, and lightweight asset loading.',
   },
   {
     id: 'easyproperty-web-portal',
@@ -194,55 +259,132 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     category: 'Real Estate Platform',
     year: '2026',
     description:
-      'A real estate listing platform with property search and filters.',
+      'A full-stack real-estate platform: browse and filter property listings on a React frontend, backed by a Node.js API with JWT-authenticated access.',
     imageWebp: `${import.meta.env.BASE_URL}assets/projects/easyproperty-propertytrust.webp`,
     imageJpg: `${import.meta.env.BASE_URL}assets/projects/easyproperty-propertytrust.jpg`,
     imageAlt: 'PropertyTrust AI real-estate platform UI/UX showcase board',
-    previewKind: 'image',
+    imageWidth: 880,
+    imageHeight: 587,
+    imagePositionTop: true,
+    note: 'Image: the PropertyTrust AI UI/UX design board created for this platform.',
     techStack: ['React', 'Node.js', 'MongoDB'],
-    highlights: [
-      'Multi-criteria filtering by city, price range, area, and listing type',
-      'MongoDB-backed property catalog with fast indexed search queries',
-      'Structured property detail views with direct agent inquiry flows',
+    caseStudyTitle: 'EasyProperty Web Portal — Case study',
+    caseStudyMeta: 'Real Estate Platform · 2026',
+    caseStudySections: [
+      {
+        heading: 'The problem',
+        paragraphs: [
+          'Property hunting is usually scattered across chats and classifieds. EasyProperty brings listings into one searchable platform, with an authenticated backend so listing management isn’t open to everyone.',
+        ],
+      },
+      {
+        heading: 'What I built',
+        checkBullets: [
+          'Property search with filters',
+          'Listing browsing and detail views',
+          'RESTful API backend in Node.js',
+          'JWT authentication for protected actions',
+          'MongoDB data layer for listings and users',
+        ],
+      },
+      {
+        heading: 'How it’s built',
+        paragraphs: [
+          'React frontend talking to an Express REST API, with MongoDB for storage and JWT-based auth. The image above is the PropertyTrust AI UI/UX design board created for this platform — it maps out the home, search, property details, dashboard, and verification screens the portal is built from.',
+        ],
+      },
+      {
+        heading: 'Status',
+        paragraphs: [
+          'Repository and live links will be added here once published.',
+        ],
+      },
     ],
-    codeSummary:
-      'MERN architecture pairing a filterable React storefront with Express search endpoints and Mongoose property schemas.',
   },
   {
     id: 'personal-portfolio',
     title: 'Personal Portfolio',
-    category: 'Developer Showcase',
+    category: 'Personal Portfolio',
     year: '2026',
     description:
-      'Personal portfolio website with dark/light theme, animated sections, and a CV page.',
+      'My own portfolio site — the one you’re looking at. A single-page showcase of my services and projects, with a dark/light theme and a layout designed to load fast and read clearly on any screen.',
     imageWebp: `${import.meta.env.BASE_URL}assets/projects/personal-portfolio.webp`,
     imageJpg: `${import.meta.env.BASE_URL}assets/projects/personal-portfolio.jpg`,
     imageAlt: 'Screenshot of Muhammad Huzaifa personal portfolio hero section',
-    previewKind: 'image',
+    imageWidth: 880,
+    imageHeight: 408,
+    imagePositionTop: true,
     techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Vite'],
-    highlights: [
-      'Dual Dark/Light theme system powered by CSS variables and localStorage',
-      'Custom infinite typewriter hook and compositor-only Framer Motion reveals',
-      'Interactive project & service detail modals with zero layout overlap',
+    caseStudyTitle: 'Personal Portfolio — Case study',
+    caseStudyMeta: 'Personal Portfolio · 2026',
+    caseStudyGithubLink: true,
+    caseStudySections: [
+      {
+        heading: 'What it is',
+        paragraphs: [
+          'This site — my own portfolio. It presents my services, featured projects, and contact details in one fast page, and it’s the same design and codebase you’re browsing right now.',
+        ],
+      },
+      {
+        heading: 'What I built',
+        checkBullets: [
+          'Single-page layout: hero, about, services, projects, and contact',
+          'Dark and light themes with a persistent colour system',
+          'Animated project row and scroll-in service cards',
+          'Contact form that composes an email in the visitor’s own mail app',
+          'Fully responsive, mobile-first layout',
+        ],
+      },
+      {
+        heading: 'How it’s built',
+        paragraphs: [
+          'React with TypeScript and Tailwind CSS, bundled with Vite. Images are served as WebP with JPEG fallbacks and lazy loading so the page stays quick on mobile connections.',
+        ],
+      },
+      {
+        heading: 'Status',
+        paragraphs: [
+          'You’re looking at it. The code lives in my GitHub profile.',
+        ],
+      },
     ],
-    codeSummary:
-      'Crafted with React, Framer Motion, Lucide icons, and Tailwind CSS v4 semantic tokens for responsive desktop and mobile viewports.',
   },
   {
     id: 'easypaisa-cli-cpp',
-    title: 'EasyPaisa Command Line (C++)',
-    category: 'Console Banking Simulator',
+    title: 'EasyPaisa Command Line',
+    category: 'Console Application',
     year: '2025',
     description:
-      'Academic C++ console banking simulator built for OOP practice. Not affiliated with EasyPaisa.',
-    previewKind: 'easypaisa',
+      'An academic / practice project: a C++ console program that simulates core mobile-banking flows — accounts, balances, and transfers — built to practise object-oriented design.',
+    note: 'Academic simulator only — not affiliated with EasyPaisa.',
     techStack: ['C++', 'OOP'],
-    highlights: [
-      'Object-oriented account, wallet, and transaction ledger classes',
-      'Simulates money transfers, bill payments, mobile top-ups, and PIN checks',
-      'Input validation and persistent transaction history handling',
+    caseStudyTitle: 'EasyPaisa Command Line — Case study',
+    caseStudyMeta: 'Console Application · Academic Project · 2025',
+    caseStudySections: [
+      {
+        heading: 'What it is',
+        paragraphs: [
+          'An academic / practice project: a C++ console program that simulates the core flows of a mobile-banking app — accounts, balances, and transfers — in a menu-driven terminal interface.',
+        ],
+      },
+      {
+        heading: 'What it demonstrates',
+        checkBullets: [
+          'Object-oriented design in C++ — classes for accounts and transactions',
+          'Input validation and flow control in a CLI',
+          'Structuring a larger program into maintainable parts',
+        ],
+      },
+      {
+        heading: 'Important note',
+        paragraphs: [
+          'This is a learning simulator only. It is not affiliated with, endorsed by, or built for EasyPaisa, and it handles no real money or real accounts.',
+        ],
+      },
+      {
+        heading: 'Status',
+        paragraphs: ['Repository link will be added here once published.'],
+      },
     ],
-    codeSummary:
-      'Structured C++ console application applying encapsulation, inheritance, and menu-driven state validation for financial workflows.',
   },
 ];
