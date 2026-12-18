@@ -4,18 +4,37 @@ interface UseTypewriterOptions {
   typeSpeed?: number;
   deleteSpeed?: number;
   pauseMs?: number;
+  startDelayMs?: number;
+  gapMs?: number;
 }
 
+/**
+ * Continuously loops through the words: type, hold, delete, next.
+ * Defaults match the tested version: 600ms start delay, 85ms/char typing,
+ * 2000ms hold, 40ms/char deleting, 400ms gap between words.
+ */
 export function useTypewriter(
   words: string[],
-  { typeSpeed = 75, deleteSpeed = 42, pauseMs = 1500 }: UseTypewriterOptions = {}
+  {
+    typeSpeed = 85,
+    deleteSpeed = 40,
+    pauseMs = 2000,
+    startDelayMs = 600,
+    gapMs = 400,
+  }: UseTypewriterOptions = {}
 ): string {
   const [wordIndex, setWordIndex] = useState(0);
   const [displayText, setDisplayText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
+  const [started, setStarted] = useState(false);
 
   useEffect(() => {
-    if (words.length === 0) return;
+    const timer = window.setTimeout(() => setStarted(true), startDelayMs);
+    return () => window.clearTimeout(timer);
+  }, [startDelayMs]);
+
+  useEffect(() => {
+    if (!started || words.length === 0) return;
 
     const currentWord = words[wordIndex % words.length];
 
@@ -24,7 +43,7 @@ export function useTypewriter(
     if (!isDeleting && displayText === currentWord) {
       delay = pauseMs;
     } else if (isDeleting && displayText === '') {
-      delay = 280;
+      delay = gapMs;
     }
 
     const timer = window.setTimeout(() => {
@@ -47,7 +66,17 @@ export function useTypewriter(
     }, delay);
 
     return () => window.clearTimeout(timer);
-  }, [words, wordIndex, displayText, isDeleting, typeSpeed, deleteSpeed, pauseMs]);
+  }, [
+    started,
+    words,
+    wordIndex,
+    displayText,
+    isDeleting,
+    typeSpeed,
+    deleteSpeed,
+    pauseMs,
+    gapMs,
+  ]);
 
   return displayText;
 }
