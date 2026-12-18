@@ -1,7 +1,4 @@
-import { WhatsAppButton } from './components/ui/WhatsAppButton';
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { Check } from 'lucide-react';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { Hero } from './components/sections/Hero';
@@ -9,7 +6,7 @@ import { About } from './components/sections/About';
 import { Services } from './components/sections/Services';
 import { Projects } from './components/sections/Projects';
 import { Contact } from './components/sections/Contact';
-import { triggerCVDownload } from './data/portfolio';
+import { CvPage } from './components/ui/CvPage';
 
 type ThemeMode = 'dark' | 'light';
 
@@ -26,7 +23,7 @@ export default function App() {
   });
 
   const [prefilledSubject, setPrefilledSubject] = useState('');
-  const [cvToastVisible, setCvToastVisible] = useState(false);
+  const [cvOpen, setCvOpen] = useState(false);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -46,12 +43,6 @@ export default function App() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
-  const handleDownloadCV = () => {
-    triggerCVDownload();
-    setCvToastVisible(true);
-    window.setTimeout(() => setCvToastVisible(false), 2600);
-  };
-
   const handleSelectServiceForContact = (serviceTitle: string) => {
     setPrefilledSubject(serviceTitle);
     const contactEl = document.getElementById('contact');
@@ -65,46 +56,20 @@ export default function App() {
       <Navbar
         theme={theme}
         onToggleTheme={handleToggleTheme}
-        onDownloadCV={handleDownloadCV}
+        onRequestCV={() => setCvOpen(true)}
       />
 
       <main className="flex-1">
         <Hero />
-        <About onDownloadCV={handleDownloadCV} />
+        <About onRequestCV={() => setCvOpen(true)} />
         <Services onSelectServiceForContact={handleSelectServiceForContact} />
         <Projects />
         <Contact prefilledSubject={prefilledSubject} />
-        <div className="min-h-screen bg-[var(--bg-primary)]">
-      {/* ... aapke baqi components (Navbar, Hero, About etc) ... */}
-      
-      <Footer /> {/* Agar footer hai to */}
-      
-      {/* WhatsApp Button Yahan Add Karein */}
-      <WhatsAppButton />
-    </div>
       </main>
 
       <Footer />
 
-      {/* Subtle confirmation toast triggered only on explicit CV download */}
-      <AnimatePresence>
-        {cvToastVisible && (
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 16 }}
-            transition={{ duration: 0.2 }}
-            role="status"
-            aria-live="polite"
-            className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-[var(--bg-surface)] border border-[#FF3B2F]/60 shadow-xl text-sm font-medium text-[var(--text-primary)]"
-          >
-            <span className="w-6 h-6 rounded-full bg-[#FF3B2F]/15 text-[#FF3B2F] flex items-center justify-center">
-              <Check className="w-3.5 h-3.5" aria-hidden="true" />
-            </span>
-            <span>CV downloaded (Muhammad_Huzaifa_CV.html)</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <CvPage open={cvOpen} onClose={() => setCvOpen(false)} />
     </div>
   );
 }

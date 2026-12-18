@@ -86,3 +86,46 @@ h4,
     animation: none;
   }
 }
+
+/* Projects marquee: content travels slowly left to right */
+@keyframes marquee-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+.projects-marquee-track {
+  animation: marquee-right 70s linear infinite;
+  will-change: transform;
+}
+.projects-marquee:hover .projects-marquee-track,
+.projects-marquee:focus-within .projects-marquee-track,
+.projects-marquee.is-paused .projects-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Tech icon orbit around the hero portrait */
+@keyframes orbit-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes orbit-counter {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+.tech-orbit {
+  animation: orbit-spin 55s linear infinite;
+}
+.tech-orbit-badge {
+  animation: orbit-counter 55s linear infinite;
+}
+.tech-orbit-wrap:hover .tech-orbit,
+.tech-orbit-wrap:hover .tech-orbit-badge {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projects-marquee-track,
+  .tech-orbit,
+  .tech-orbit-badge {
+    animation: none;
+  }
+}
