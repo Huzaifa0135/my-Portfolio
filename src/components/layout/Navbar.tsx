@@ -6,10 +6,10 @@ import { NAV_LINKS, PORTFOLIO_PROFILE } from '../../data/portfolio';
 interface NavbarProps {
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
-  onDownloadCV: () => void;
+  onRequestCV: () => void;
 }
 
-export function Navbar({ theme, onToggleTheme, onDownloadCV }: NavbarProps) {
+export function Navbar({ theme, onToggleTheme, onRequestCV }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -37,14 +37,19 @@ export function Navbar({ theme, onToggleTheme, onDownloadCV }: NavbarProps) {
   };
 
   return (
-    <header
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-200 ${
-        isScrolled
-          ? 'bg-[var(--bg-primary)]/88 backdrop-blur-md border-b border-[var(--border-subtle)]'
-          : 'bg-transparent border-b border-transparent'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+    <header className="fixed top-0 inset-x-0 z-50 px-0">
+      <div
+        className={`mx-auto transition-all duration-300 ease-out ${
+          isScrolled
+            ? 'mt-3 max-w-5xl rounded-full border border-[var(--border-subtle)] bg-[var(--bg-primary)]/90 shadow-[0_18px_45px_-20px_rgba(0,0,0,0.65)] backdrop-blur-md'
+            : 'mt-0 max-w-7xl rounded-none border border-transparent bg-transparent'
+        }`}
+      >
+      <div
+        className={`flex h-16 items-center justify-between gap-8 transition-all duration-300 ${
+          isScrolled ? 'px-5 sm:px-7' : 'px-4 sm:px-6 lg:px-8'
+        }`}
+      >
         {/* Zone 1: Brand Wordmark */}
         <a
           href="#home"
@@ -94,11 +99,11 @@ export function Navbar({ theme, onToggleTheme, onDownloadCV }: NavbarProps) {
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             transition={{ duration: 0.15 }}
-            onClick={onDownloadCV}
+            onClick={onRequestCV}
             className="hidden sm:inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#FF3B2F] hover:bg-[#e62e22] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3B2F] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]"
           >
             <Download className="w-4 h-4" aria-hidden="true" />
-            <span>Download CV</span>
+            <span>Request CV</span>
           </motion.button>
 
           <button
@@ -125,7 +130,7 @@ export function Navbar({ theme, onToggleTheme, onDownloadCV }: NavbarProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18 }}
-            className="md:hidden border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]/95 backdrop-blur-md"
+            className={`md:hidden bg-[var(--bg-primary)]/95 backdrop-blur-md ${isScrolled ? 'mx-3 mb-3 rounded-3xl border border-[var(--border-subtle)]' : 'border-b border-[var(--border-subtle)]'}`}
           >
             <nav
               aria-label="Mobile navigation"
@@ -145,17 +150,18 @@ export function Navbar({ theme, onToggleTheme, onDownloadCV }: NavbarProps) {
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  onDownloadCV();
+                  onRequestCV();
                 }}
                 className="mt-2 w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-white bg-[#FF3B2F] hover:bg-[#e62e22] rounded-lg transition-colors cursor-pointer"
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
-                <span>Download CV</span>
+                <span>Request CV</span>
               </button>
             </nav>
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
     </header>
   );
 }
