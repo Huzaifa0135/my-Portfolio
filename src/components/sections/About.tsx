@@ -4,10 +4,10 @@ import { ABOUT_STATS, PORTFOLIO_PROFILE } from '../../data/portfolio';
 import { fadeSlideUp, staggerContainer } from '../../lib/motionVariants';
 
 interface AboutProps {
-  onDownloadCV: () => void;
+  onRequestCV: () => void;
 }
 
-export function About({ onDownloadCV }: AboutProps) {
+export function About({ onRequestCV }: AboutProps) {
   return (
     <section
       id="about"
@@ -113,11 +113,11 @@ export function About({ onDownloadCV }: AboutProps) {
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.98 }}
                 transition={{ duration: 0.15 }}
-                onClick={onDownloadCV}
+                onClick={onRequestCV}
                 className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#FF3B2F] hover:bg-[#e62e22] rounded-xl transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3B2F] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)]"
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
-                <span>Download CV</span>
+                <span>Request CV</span>
               </motion.button>
             </div>
           </motion.div>
