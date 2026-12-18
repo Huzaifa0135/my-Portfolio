@@ -1,40 +1,53 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion, type Variants } from 'motion/react';
 import {
-  ArrowUpRight,
-  Check,
   Code2,
-  Gauge,
-  Layers,
-  Layout,
+  Monitor,
+  PenTool,
   Server,
   Wrench,
-  X,
+  Zap,
 } from 'lucide-react';
 import { SERVICES_LIST, type ServiceItem } from '../../data/portfolio';
-import { EASE_OUT_EXPO, fadeSlideUp } from '../../lib/motionVariants';
+import { EASE_SERVICES } from '../../lib/motionVariants';
+import type { ContactPrefill } from './Contact';
 
-const SERVICE_ICONS: Record<ServiceItem['iconName'], typeof Layers> = {
-  Layers,
-  Code2,
+const SERVICE_ICONS: Record<ServiceItem['iconName'], typeof Code2> = {
+  Code: Code2,
+  Monitor,
   Server,
-  Layout,
-  Gauge,
+  PenTool,
+  Zap,
   Wrench,
 };
 
-/** Entrance direction by grid column: left from left, middle rises, right from right. */
-function serviceCardVariants(index: number, reducedMotion: boolean): Variants {
+/**
+ * Entrance exactly as the tested version: 0.85s cubic-bezier(.22,.61,.36,1),
+ * delays 0/.09/.18/.27/.36/.45s, desktop left column from -64px, middle
+ * rises +36px, right from +64px; below desktop odd from left, even from
+ * right. Replays on re-entry (once: false), threshold 0.08, -6% bottom
+ * margin, and cards are never pre-revealed below the fold.
+ */
+function serviceCardVariants(
+  index: number,
+  isDesktop: boolean,
+  reducedMotion: boolean
+): Variants {
   if (reducedMotion) {
     return { hidden: { opacity: 1 }, visible: { opacity: 1 } };
   }
-  const column = index % 3;
-  const hidden =
-    column === 0
-      ? { opacity: 0, x: -64 }
-      : column === 2
-        ? { opacity: 0, x: 64 }
-        : { opacity: 0, y: 36 };
+  let hidden: { opacity: number; x?: number; y?: number };
+  if (isDesktop) {
+    const column = index % 3;
+    hidden =
+      column === 0
+        ? { opacity: 0, x: -64 }
+        : column === 2
+          ? { opacity: 0, x: 64 }
+          : { opacity: 0, y: 36 };
+  } else {
+    hidden = index % 2 === 0 ? { opacity: 0, x: -64 } : { opacity: 0, x: 64 };
+  }
   return {
     hidden,
     visible: {
@@ -43,189 +56,159 @@ function serviceCardVariants(index: number, reducedMotion: boolean): Variants {
       y: 0,
       transition: {
         duration: 0.85,
-        ease: EASE_OUT_EXPO,
-        delay: (index % 3) * 0.09 + Math.floor(index / 3) * 0.12,
+        ease: EASE_SERVICES,
+        delay: index * 0.09,
       },
     },
   };
 }
 
 interface ServicesProps {
-  onSelectServiceForContact: (serviceTitle: string) => void;
+  onSelectServiceForContact: (prefill: ContactPrefill) => void;
 }
 
 export function Services({ onSelectServiceForContact }: ServicesProps) {
   const [activeService, setActiveService] = useState<ServiceItem | null>(null);
+  const [isDesktop, setIsDesktop] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(min-width: 1024px)').matches
+  );
   const prefersReducedMotion = useReducedMotion();
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    if (!activeService) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setActiveService(null);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    const query = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (activeService && !dialog.open) {
+      dialog.showModal();
+    } else if (!activeService && dialog.open) {
+      dialog.close();
+    }
   }, [activeService]);
+
+  const requestService = (service: ServiceItem) => {
+    setActiveService(null);
+    onSelectServiceForContact({
+      projectType: service.contactType,
+      message: `Hi Huzaifa, I’m interested in your ${service.title} service. `,
+      nonce: Date.now(),
+    });
+  };
 
   return (
     <section
       id="services"
-      className="overflow-x-clip py-20 lg:py-28 border-t border-[var(--border-subtle)]"
+      className="section-pad overflow-x-clip border-t border-[var(--border-subtle)]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          variants={fadeSlideUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          className="max-w-2xl"
-        >
-          <p className="text-sm font-semibold text-[#FF3B2F] tracking-wide">
-            Capabilities
+      <div className="wrap">
+        <div className="sec-head sec-head-center">
+          <p className="eyebrow">Capabilities</p>
+          <h2>My Services</h2>
+          <p>
+            Each service is scoped clearly, so you know exactly what’s included
+            before we start. Open any service to see the details.
           </p>
-          <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-balance text-[var(--text-primary)]">
-            My Services
-          </h2>
-          <p className="mt-4 text-base text-[var(--text-muted)] leading-relaxed">
-            Full-cycle engineering and frontend implementation services designed
-            to ship fast, maintainable web applications.
-          </p>
-        </motion.div>
+        </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
           {SERVICES_LIST.map((service, index) => {
             const IconComponent = SERVICE_ICONS[service.iconName];
             return (
               <motion.article
                 key={service.id}
-                variants={serviceCardVariants(index, !!prefersReducedMotion)}
+                variants={serviceCardVariants(
+                  index,
+                  isDesktop,
+                  !!prefersReducedMotion
+                )}
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ once: false, amount: 0.15 }}
-                className="group bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-8 flex flex-col transition-all duration-200 hover:-translate-y-1.5 hover:border-[#FF3B2F]/60 hover:shadow-[0_18px_40px_-18px_rgba(255,59,47,0.35)]"
+                viewport={{ once: false, amount: 0.08, margin: '0px 0px -6% 0px' }}
+                className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1.5 hover:border-[var(--accent)] hover:shadow-[0_18px_36px_rgba(0,0,0,0.28)]"
               >
-                <div className="w-12 h-12 rounded-xl bg-[#FF3B2F]/12 text-[#FF3B2F] flex items-center justify-center shrink-0 transition-colors duration-200 group-hover:bg-[#FF3B2F] group-hover:text-white">
-                  <IconComponent className="w-5 h-5" aria-hidden="true" />
+                <div className="mb-5 grid h-12 w-12 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] transition-colors duration-300 group-hover:bg-[var(--accent)] group-hover:text-white">
+                  <IconComponent className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
                 </div>
-
-                <h3 className="mt-6 font-display text-xl font-bold text-[var(--text-primary)]">
+                <h3 className="mb-2 font-display text-[19px] font-bold text-[var(--text-primary)]">
                   {service.title}
                 </h3>
-
-                <p className="mt-3 text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
+                <p className="mb-[18px] text-[15px] text-[var(--text-muted)]">
                   {service.description}
                 </p>
-
-                <div className="mt-auto pt-6">
-                  <button
-                    type="button"
-                    onClick={() => setActiveService(service)}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#FF3B2F] hover:text-[var(--text-primary)] transition-colors duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3B2F] rounded-sm"
-                  >
-                    <span>Learn More</span>
-                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveService(service)}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 bg-transparent p-0 text-[15px] font-bold text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)] hover:underline"
+                >
+                  Learn More →
+                </button>
               </motion.article>
             );
           })}
         </div>
       </div>
 
-      {/* Service Scope Modal */}
-      <AnimatePresence>
+      <dialog
+        ref={dialogRef}
+        className="portfolio-dialog"
+        aria-labelledby="service-dialog-title"
+        onClose={() => setActiveService(null)}
+        onClick={(e) => {
+          if (e.target === dialogRef.current) setActiveService(null);
+        }}
+      >
         {activeService && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
-            onClick={() => setActiveService(null)}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="service-modal-title"
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 16, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 16, scale: 0.98 }}
-              transition={{ duration: 0.2 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 sm:p-8 shadow-2xl"
+          <div className="relative p-7">
+            <button
+              type="button"
+              onClick={() => setActiveService(null)}
+              aria-label="Close service details"
+              className="dialog-close"
             >
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-xs font-semibold text-[#FF3B2F]">
-                    Typical Turnaround · {activeService.turnaround}
-                  </p>
-                  <h3
-                    id="service-modal-title"
-                    className="mt-1 font-display text-2xl font-bold text-[var(--text-primary)]"
-                  >
-                    {activeService.title}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveService(null)}
-                  aria-label="Close service details"
-                  className="w-10 h-10 inline-flex items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[#FF3B2F]/60 transition-colors cursor-pointer"
+              ✕
+            </button>
+            <h3
+              id="service-dialog-title"
+              className="mb-1 pr-11 font-display text-2xl font-bold text-[var(--text-primary)]"
+            >
+              {activeService.title}
+            </h3>
+            <p className="mt-1.5 text-[15.5px] text-[var(--text-muted)]">
+              {activeService.description}
+            </p>
+            <h4 className="mb-2 mt-5 text-[13px] font-bold uppercase tracking-[0.07em] text-[var(--accent)]">
+              What’s included
+            </h4>
+            <ul className="my-1.5 grid list-none gap-2 p-0">
+              {activeService.included.map((item) => (
+                <li
+                  key={item}
+                  className="relative pl-[26px] text-[15px] text-[var(--text-primary)] before:absolute before:left-0 before:font-extrabold before:text-[var(--accent)] before:content-['✓']"
                 >
-                  <X className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </div>
-
-              <p className="mt-4 text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
-                {activeService.description}
-              </p>
-
-              <div className="mt-6 pt-5 border-t border-[var(--border-subtle)]">
-                <h4 className="text-sm font-semibold text-[var(--text-primary)]">
-                  Key Deliverables
-                </h4>
-                <ul className="mt-3 space-y-2.5">
-                  {activeService.deliverables.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-2.5 text-sm text-[var(--text-muted)]"
-                    >
-                      <Check
-                        className="w-4 h-4 text-[#FF3B2F] shrink-0 mt-0.5"
-                        aria-hidden="true"
-                      />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="mt-8 flex items-center justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setActiveService(null)}
-                  className="px-4 py-2.5 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-                >
-                  Close
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const title = activeService.title;
-                    setActiveService(null);
-                    onSelectServiceForContact(title);
-                  }}
-                  className="px-5 py-2.5 text-sm font-semibold text-white bg-[#FF3B2F] hover:bg-[#e62e22] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  Inquire About {activeService.title}
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6">
+              <button
+                type="button"
+                onClick={() => requestService(activeService)}
+                className="btn btn-accent"
+              >
+                Request this service
+              </button>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
+      </dialog>
     </section>
   );
 }

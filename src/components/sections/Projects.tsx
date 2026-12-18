@@ -1,65 +1,68 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, Layers, Terminal, Wallet, X } from 'lucide-react';
-import { FEATURED_PROJECTS, type ProjectItem } from '../../data/portfolio';
-import { fadeSlideUp } from '../../lib/motionVariants';
+import { useEffect, useRef, useState } from 'react';
+import {
+  FEATURED_PROJECTS,
+  PORTFOLIO_PROFILE,
+  type ProjectItem,
+} from '../../data/portfolio';
 
-function ProjectCoverVisual({
+function ProjectPhoto({
   project,
-  contain = false,
+  dialog = false,
 }: {
   project: ProjectItem;
-  contain?: boolean;
+  dialog?: boolean;
 }) {
-  if (project.previewKind === 'image' && project.imageWebp && project.imageJpg) {
+  if (!project.imageWebp || !project.imageJpg) {
+    // EasyPaisa labelled terminal concept visual, as in the tested version
     return (
-      <picture>
-        <source type="image/webp" srcSet={project.imageWebp} />
-        <img
-          src={project.imageJpg}
-          alt={project.imageAlt ?? `${project.title} showcase`}
-          width={880}
-          height={550}
-          loading="lazy"
-          decoding="async"
-          className={`h-full w-full transition-transform duration-300 group-hover:scale-105 ${
-            contain ? 'object-contain' : 'object-cover object-top'
-          }`}
-        />
-      </picture>
+      <div className="flex min-h-[190px] flex-col border-b border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-[18px]">
+        <span className="self-start rounded-full border border-white/20 bg-black/50 px-[9px] py-[5px] font-mono text-[10.5px] uppercase tracking-wide text-[#ffd9d5]">
+          Concept visual — terminal
+        </span>
+        <div className="mt-auto rounded-[10px] border border-white/[0.14] bg-[#101410] p-3.5 text-[#d9e8d2] shadow-[0_14px_30px_rgba(0,0,0,0.3)]">
+          <div className="mb-2.5 flex gap-1.5" aria-hidden="true">
+            <span className="h-2 w-2 rounded-full bg-[#d8d2c6]" />
+            <span className="h-2 w-2 rounded-full bg-[#d8d2c6]" />
+            <span className="h-2 w-2 rounded-full bg-[#d8d2c6]" />
+          </div>
+          <p className="font-mono text-[13px]">$ ./easypaisa-simulator</p>
+          <p className="mt-1 font-mono text-[11.5px] leading-relaxed text-[#8fa387]">
+            1 · Check balance&nbsp;&nbsp;2 · Transfer&nbsp;&nbsp;3 · History
+            <br />
+            Account verified. Choose an option…
+          </p>
+          <div className="mt-3 flex gap-1.5">
+            {['C++', 'OOP', 'CLI'].map((chip) => (
+              <span
+                key={chip}
+                className="rounded-full border border-[rgba(255,59,47,0.35)] bg-[var(--accent-soft)] px-2 py-1 text-[10.5px] font-bold text-[var(--accent)]"
+              >
+                {chip}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
     );
   }
 
-  // EasyPaisa: labelled terminal concept visual (academic simulator)
   return (
-    <div className="flex h-full w-full select-none flex-col justify-between bg-[#0d0d10] p-5 font-mono">
-      <div className="flex items-center justify-between border-b border-white/10 pb-2.5 text-[11px] text-neutral-400">
-        <span className="flex items-center gap-1.5 font-semibold text-neutral-200">
-          <Terminal className="h-3.5 w-3.5 text-[#FF3B2F]" aria-hidden="true" />
-          easypaisa_cli.exe
-        </span>
-        <span>C++ / OOP · Academic simulator</span>
-      </div>
-
-      <div className="space-y-1.5 text-xs leading-relaxed text-neutral-300">
-        <p className="text-[#FF3B2F]">&gt; EasyPaisa Account Menu</p>
-        <p>[1] Send Money &nbsp; [2] Mobile Load</p>
-        <p>[3] Bill Payment &nbsp;[4] Balance Inquiry</p>
-        <p className="pt-1 text-emerald-400">
-          TXN #8421 Confirmed · Rs. 4,500 Sent
-        </p>
-      </div>
-
-      <div className="flex items-center justify-between border-t border-white/10 pt-2 text-[11px] text-neutral-400">
-        <span className="flex items-center gap-1.5">
-          <Wallet className="h-3.5 w-3.5 text-[#FF3B2F]" aria-hidden="true" />
-          Wallet Balance
-        </span>
-        <span className="font-semibold tabular-nums text-white">
-          PKR 28,450.00
-        </span>
-      </div>
-    </div>
+    <picture>
+      <source type="image/webp" srcSet={project.imageWebp} />
+      <img
+        src={project.imageJpg}
+        alt={project.imageAlt ?? `${project.title} showcase`}
+        width={project.imageWidth}
+        height={project.imageHeight}
+        loading="lazy"
+        decoding="async"
+        className={
+          dialog
+            ? 'h-auto max-h-[62vh] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] object-contain'
+            : `h-full w-full object-cover ${project.imagePositionTop ? 'object-top' : 'object-center'}`
+        }
+      />
+    </picture>
   );
 }
 
@@ -73,46 +76,51 @@ function ProjectCard({
   onOpen: (project: ProjectItem) => void;
 }) {
   return (
-    <article
-      aria-hidden={duplicate || undefined}
-      className="group flex w-[85vw] max-w-[400px] shrink-0 flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-all duration-200 hover:-translate-y-1.5 hover:border-[#FF3B2F]/60 hover:shadow-[0_18px_40px_-18px_rgba(255,59,47,0.35)] sm:w-[400px]"
-    >
-      <div className="aspect-[16/10] w-full overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]">
-        <ProjectCoverVisual project={project} />
-      </div>
+    <article className="flex w-[min(380px,86vw)] shrink-0 flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-colors hover:border-[var(--accent)]">
+      {project.imageWebp ? (
+        <div className="aspect-[16/10] overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]">
+          <ProjectPhoto project={project} />
+        </div>
+      ) : (
+        <ProjectPhoto project={project} />
+      )}
 
       <div className="flex flex-1 flex-col p-6">
-        <p className="text-xs font-medium text-[var(--text-muted)]">
+        <p className="mb-2.5 flex gap-2.5 font-mono text-xs uppercase tracking-[0.04em] text-[var(--text-muted)]">
           <span>{project.category}</span>
-          <span className="mx-1.5" aria-hidden="true">
-            ·
+          <span className="font-semibold text-[var(--accent)]">
+            {project.year}
           </span>
-          <span className="tabular-nums">{project.year}</span>
         </p>
-
-        <h3 className="mt-2 font-display text-xl font-bold text-[var(--text-primary)]">
+        <h3 className="mb-2 font-display text-[22px] font-bold text-[var(--text-primary)]">
           {project.title}
         </h3>
-
-        <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
+        <p className="mb-4 flex-1 text-[14.5px] text-[var(--text-muted)]">
           {project.description}
         </p>
-
-        <p className="mt-4 text-xs font-semibold tracking-wide text-[#FF3B2F]">
-          {project.techStack.join(' · ')}
-        </p>
-
-        <div className="mt-auto pt-6">
-          <button
-            type="button"
-            tabIndex={duplicate ? -1 : undefined}
-            onClick={() => onOpen(project)}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#FF3B2F] transition-colors duration-150 hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3B2F] rounded-sm cursor-pointer"
-          >
-            <span>View case study</span>
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </button>
+        <div className="mb-[18px] flex flex-wrap gap-[7px]">
+          {project.techStack.map((tech) => (
+            <span
+              key={tech}
+              className="rounded-full border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-[11px] py-1.5 font-mono text-xs font-medium text-[var(--text-primary)]"
+            >
+              {tech}
+            </span>
+          ))}
         </div>
+        <button
+          type="button"
+          tabIndex={duplicate ? -1 : undefined}
+          onClick={() => onOpen(project)}
+          className="btn btn-accent btn-sm self-start"
+        >
+          View case study
+        </button>
+        {project.note && (
+          <p className="mb-0 mt-3 text-[12.5px] text-[var(--text-muted)]">
+            {project.note}
+          </p>
+        )}
       </div>
     </article>
   );
@@ -121,51 +129,51 @@ function ProjectCard({
 export function Projects() {
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
   const [marqueePaused, setMarqueePaused] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const resumeTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    if (!activeProject) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setActiveProject(null);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (activeProject && !dialog.open) {
+      dialog.showModal();
+    } else if (!activeProject && dialog.open) {
+      dialog.close();
+    }
   }, [activeProject]);
 
   return (
     <section
       id="projects"
-      className="overflow-x-clip border-t border-[var(--border-subtle)] py-20 lg:py-28"
+      className="section-pad overflow-x-clip border-t border-[var(--border-subtle)]"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <motion.div
-          variants={fadeSlideUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          className="max-w-2xl"
-        >
-          <p className="text-sm font-semibold tracking-wide text-[#FF3B2F]">
-            Selected Work
+      <div className="wrap">
+        <div className="sec-head">
+          <p className="eyebrow">Selected Work</p>
+          <h2>Featured Projects</h2>
+          <p>
+            Four real projects, described honestly. The row moves on its own —
+            hover or tap to pause it — and each case study covers the problem,
+            what I built, and how it’s put together.
           </p>
-          <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-balance text-[var(--text-primary)] sm:text-4xl">
-            Featured Projects
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-[var(--text-muted)]">
-            Real-world web portals, MERN platforms, and object-oriented software
-            built with clean architecture and responsive interfaces.
-          </p>
-        </motion.div>
+        </div>
       </div>
 
-      {/* One row moving slowly from left to right; pauses on hover/focus/touch */}
+      {/* One row moving slowly left to right; pause on hover/focus/touch */}
       <div
-        className={`projects-marquee mt-12 overflow-hidden ${
-          marqueePaused ? 'is-paused' : ''
-        }`}
-        onTouchStart={() => setMarqueePaused(true)}
-        onTouchEnd={() => setMarqueePaused(false)}
+        className={`projects-marquee ${marqueePaused ? 'is-paused' : ''}`}
+        onTouchStart={() => {
+          window.clearTimeout(resumeTimer.current);
+          setMarqueePaused(true);
+        }}
+        onTouchEnd={() => {
+          resumeTimer.current = window.setTimeout(
+            () => setMarqueePaused(false),
+            1200
+          );
+        }}
       >
-        <div className="projects-marquee-track flex w-max">
+        <div className="projects-marquee-track">
           {[false, true].map((duplicate) => (
             <div
               key={duplicate ? 'clone' : 'original'}
@@ -185,95 +193,96 @@ export function Projects() {
         </div>
       </div>
 
-      {/* Case study dialog */}
-      <AnimatePresence>
+      <dialog
+        ref={dialogRef}
+        className="portfolio-dialog"
+        aria-labelledby="project-dialog-title"
+        onClose={() => setActiveProject(null)}
+        onClick={(e) => {
+          if (e.target === dialogRef.current) setActiveProject(null);
+        }}
+      >
         {activeProject && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
-            onClick={() => setActiveProject(null)}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="project-modal-title"
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 16, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 16, scale: 0.98 }}
-              transition={{ duration: 0.2 }}
-              onClick={(e) => e.stopPropagation()}
-              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl"
+          <div className="relative p-7">
+            <button
+              type="button"
+              onClick={() => setActiveProject(null)}
+              aria-label="Close case study"
+              className="dialog-close"
             >
-              <div className="group relative aspect-[16/10] w-full bg-[var(--bg-surface-elevated)]">
-                <ProjectCoverVisual project={activeProject} contain />
-                <button
-                  type="button"
-                  onClick={() => setActiveProject(null)}
-                  aria-label="Close case study"
-                  className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-black/75 text-white transition-colors hover:bg-[#FF3B2F] cursor-pointer"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
+              ✕
+            </button>
+            <p className="mb-1 font-mono text-xs uppercase tracking-[0.04em] text-[var(--text-muted)]">
+              {activeProject.caseStudyMeta}
+            </p>
+            <h3
+              id="project-dialog-title"
+              className="mb-1 pr-11 font-display text-2xl font-bold text-[var(--text-primary)]"
+            >
+              {activeProject.caseStudyTitle}
+            </h3>
+
+            {activeProject.imageWebp && (
+              <div className="mb-1 mt-3.5">
+                <ProjectPhoto project={activeProject} dialog />
               </div>
+            )}
 
-              <div className="p-6 sm:p-8">
-                <p className="text-xs font-medium text-[var(--text-muted)]">
-                  {activeProject.category} · {activeProject.year}
-                </p>
-                <h3
-                  id="project-modal-title"
-                  className="mt-1 font-display text-2xl font-bold text-[var(--text-primary)]"
-                >
-                  {activeProject.title}
-                </h3>
-
-                <p className="mt-4 text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
-                  {activeProject.description}
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
-                  {activeProject.codeSummary}
-                </p>
-
-                <div className="mt-5 border-t border-[var(--border-subtle)] pt-5">
-                  <h4 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
-                    <Layers className="h-4 w-4 text-[#FF3B2F]" aria-hidden="true" />
-                    <span>Engineering Highlights</span>
-                  </h4>
-                  <ul className="mt-3 space-y-2">
-                    {activeProject.highlights.map((highlight) => (
+            {activeProject.caseStudySections.map((section) => (
+              <div key={section.heading}>
+                <h4 className="mb-2 mt-5 text-[13px] font-bold uppercase tracking-[0.07em] text-[var(--accent)]">
+                  {section.heading}
+                </h4>
+                {section.paragraphs?.map((paragraph) => (
+                  <p
+                    key={paragraph}
+                    className="text-[15px] text-[var(--text-muted)]"
+                  >
+                    {paragraph}
+                  </p>
+                ))}
+                {section.checkBullets && (
+                  <ul className="my-1.5 grid list-none gap-2 p-0">
+                    {section.checkBullets.map((item) => (
                       <li
-                        key={highlight}
-                        className="flex items-start gap-2 text-sm text-[var(--text-muted)]"
+                        key={item}
+                        className="relative pl-[26px] text-[15px] text-[var(--text-primary)] before:absolute before:left-0 before:font-extrabold before:text-[var(--accent)] before:content-['✓']"
                       >
-                        <span aria-hidden="true" className="font-bold text-[#FF3B2F]">
-                          ·
-                        </span>
-                        <span>{highlight}</span>
+                        {item}
                       </li>
                     ))}
                   </ul>
-                </div>
-
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-5">
-                  <p className="text-xs font-semibold text-[#FF3B2F]">
-                    {activeProject.techStack.join(' · ')}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setActiveProject(null)}
-                    className="whitespace-nowrap rounded-xl bg-[#FF3B2F] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#e62e22] cursor-pointer"
-                  >
-                    Done
-                  </button>
-                </div>
+                )}
+                {section.bullets && (
+                  <ul className="my-1.5 grid list-disc gap-2 pl-5">
+                    {section.bullets.map((item) => (
+                      <li
+                        key={item}
+                        className="text-[15px] text-[var(--text-muted)]"
+                      >
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
-            </motion.div>
-          </motion.div>
+            ))}
+
+            {activeProject.caseStudyGithubLink && (
+              <p className="mt-5">
+                <a
+                  href={PORTFOLIO_PROFILE.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-[var(--accent)] hover:underline"
+                >
+                  github.com/huzaifa0135
+                </a>
+              </p>
+            )}
+          </div>
         )}
-      </AnimatePresence>
+      </dialog>
     </section>
   );
 }

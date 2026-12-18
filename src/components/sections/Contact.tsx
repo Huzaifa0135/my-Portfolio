@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { motion } from 'motion/react';
+import { Github, Mail, MapPin, MessageCircle } from 'lucide-react';
 import {
-  CheckCircle2,
-  Github,
-  Mail,
-  MapPin,
-  MessageCircle,
-  Send,
-} from 'lucide-react';
-import { PORTFOLIO_PROFILE, SERVICES_LIST } from '../../data/portfolio';
-import { fadeSlideUp } from '../../lib/motionVariants';
+  CONTACT_PROJECT_TYPES,
+  PORTFOLIO_PROFILE,
+} from '../../data/portfolio';
+
+export interface ContactPrefill {
+  projectType: string;
+  message: string;
+  nonce: number;
+}
 
 interface ContactProps {
-  prefilledSubject?: string;
+  prefill?: ContactPrefill | null;
 }
 
 interface FieldErrors {
@@ -22,14 +22,15 @@ interface FieldErrors {
 }
 
 const inputClass =
-  'w-full px-4 py-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/60 focus:outline-none focus:border-[#FF3B2F] transition-colors';
+  'w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-3 text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none aria-[invalid=true]:border-[var(--accent)]';
 
-export function Contact({ prefilledSubject = '' }: ContactProps) {
+export function Contact({ prefill = null }: ContactProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [projectType, setProjectType] = useState('General Inquiry');
+  const [projectType, setProjectType] = useState(CONTACT_PROJECT_TYPES[0]);
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [status, setStatus] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
   const nameRef = useRef<HTMLInputElement>(null);
@@ -37,14 +38,14 @@ export function Contact({ prefilledSubject = '' }: ContactProps) {
   const messageRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    if (!prefilledSubject) return;
-    const match = SERVICES_LIST.find((s) => s.title === prefilledSubject);
-    if (match) setProjectType(match.title);
-    setMessage(
-      `Hi Muhammad Huzaifa, I would like to discuss a ${prefilledSubject} project.`
-    );
-    setSubmitted(false);
-  }, [prefilledSubject]);
+    if (!prefill) return;
+    setProjectType(prefill.projectType);
+    setMessage((current) => (current.trim() ? current : prefill.message));
+  }, [prefill]);
+
+  const clearError = (field: keyof FieldErrors) => {
+    setErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -53,272 +54,288 @@ export function Contact({ prefilledSubject = '' }: ContactProps) {
     if (!name.trim()) nextErrors.name = 'Please enter your name.';
     if (!email.trim()) {
       nextErrors.email = 'Please enter your email address.';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      nextErrors.email = 'Please enter a valid email address.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
+      nextErrors.email =
+        'That email address doesn’t look valid — check for an @ and a domain, e.g. you@example.com.';
     }
-    if (!message.trim()) nextErrors.message = 'Please write a short message.';
+    if (!message.trim())
+      nextErrors.message = 'Please write a few words about your project.';
     setErrors(nextErrors);
 
-    if (nextErrors.name) return nameRef.current?.focus();
-    if (nextErrors.email) return emailRef.current?.focus();
-    if (nextErrors.message) return messageRef.current?.focus();
+    if (nextErrors.name || nextErrors.email || nextErrors.message) {
+      setStatus('Please fix the highlighted fields above, then press send again.');
+      if (nextErrors.name) nameRef.current?.focus();
+      else if (nextErrors.email) emailRef.current?.focus();
+      else messageRef.current?.focus();
+      return;
+    }
 
     const subject = encodeURIComponent(
-      `${projectType} inquiry from ${name.trim()}`
+      `Project inquiry — ${projectType} — from ${name.trim()}`
     );
     const body = encodeURIComponent(
       [
+        'Hi Huzaifa,',
+        '',
+        message.trim(),
+        '',
+        '—',
         `Name: ${name.trim()}`,
         `Email: ${email.trim()}`,
         `Project type: ${projectType}`,
-        '',
-        message.trim(),
       ].join('\n')
     );
 
     window.location.href = `mailto:${PORTFOLIO_PROFILE.email}?subject=${subject}&body=${body}`;
+    setStatus(
+      `Your email app should now open with your message addressed to ${PORTFOLIO_PROFILE.email} — just press send there to deliver it. Nothing was sent by this website.`
+    );
     setSubmitted(true);
   };
 
   const handleSendAnother = () => {
     setName('');
     setEmail('');
-    setProjectType('General Inquiry');
+    setProjectType(CONTACT_PROJECT_TYPES[0]);
     setMessage('');
     setErrors({});
+    setStatus('');
     setSubmitted(false);
+    nameRef.current?.focus();
   };
 
   return (
     <section
       id="contact"
-      className="border-t border-[var(--border-subtle)] py-20 lg:py-28"
+      className="section-pad border-t border-[var(--border-subtle)]"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
-          <motion.div
-            variants={fadeSlideUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            className="lg:col-span-5"
-          >
-            <p className="text-sm font-semibold tracking-wide text-[#FF3B2F]">
-              Get In Touch
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-balance text-[var(--text-primary)] sm:text-4xl">
-              Let&apos;s build something dependable together
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-[var(--text-muted)]">
-              Have a web portal, MERN stack application, or frontend build in
-              mind? Send a message and I will respond promptly.
+      <div className="wrap">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <div className="sec-head !mb-4">
+              <p className="eyebrow">Get In Touch</p>
+              <h2>Contact Me</h2>
+            </div>
+            <p className="mb-7 text-[16.5px] text-[var(--text-muted)]">
+              Tell me about your project or role. I read every message myself
+              and reply from Bhakkar, Pakistan (Asia/Karachi, UTC+5).
             </p>
 
-            <div className="mt-8 space-y-5 border-t border-[var(--border-subtle)] pt-8">
-              <div className="flex items-start gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[#FF3B2F]">
-                  <Mail className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-xs font-medium text-[var(--text-muted)]">
-                    Direct Email
-                  </p>
-                  <a
-                    href={`mailto:${PORTFOLIO_PROFILE.email}`}
-                    className="mt-0.5 block break-all text-base font-semibold text-[var(--text-primary)] transition-colors hover:text-[#FF3B2F]"
-                  >
-                    {PORTFOLIO_PROFILE.email}
-                  </a>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[#FF3B2F]">
-                  <MapPin className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-xs font-medium text-[var(--text-muted)]">
-                    Location
-                  </p>
-                  <p className="mt-0.5 text-base font-semibold text-[var(--text-primary)]">
-                    {PORTFOLIO_PROFILE.location}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="mb-[18px] flex items-center gap-4">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--accent)]">
+                <Mail className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <strong className="block text-[15px] text-[var(--text-primary)]">
+                  Email
+                </strong>
                 <a
-                  href={PORTFOLIO_PROFILE.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Muhammad Huzaifa on GitHub"
-                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[#FF3B2F] hover:text-[#FF3B2F]"
+                  href={`mailto:${PORTFOLIO_PROFILE.email}`}
+                  className="break-all text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
                 >
-                  <Github className="h-4 w-4" aria-hidden="true" />
-                  <span>GitHub Profile</span>
-                </a>
-                <a
-                  href={PORTFOLIO_PROFILE.whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Chat with Muhammad Huzaifa on WhatsApp"
-                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[#FF3B2F] hover:text-[#FF3B2F]"
-                >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>WhatsApp</span>
+                  {PORTFOLIO_PROFILE.email}
                 </a>
               </div>
             </div>
-          </motion.div>
 
-          <motion.div
-            variants={fadeSlideUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 lg:col-span-7"
-          >
-            {submitted ? (
-              <div className="flex flex-col items-center py-10 text-center">
-                <CheckCircle2
-                  className="h-12 w-12 text-[#FF3B2F]"
-                  aria-hidden="true"
-                />
-                <h3 className="mt-4 font-display text-2xl font-bold text-[var(--text-primary)]">
-                  Your email app should be open
-                </h3>
-                <p className="mt-2 max-w-md text-sm text-[var(--text-muted)] sm:text-base">
-                  Your message is prepared and addressed to{' '}
-                  {PORTFOLIO_PROFILE.email}. Press send in your email app to
-                  deliver it.
-                </p>
-                <button
-                  type="button"
-                  onClick={handleSendAnother}
-                  className="mt-6 whitespace-nowrap rounded-xl bg-[#FF3B2F] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#e62e22] cursor-pointer"
-                >
-                  Send Another Message
-                </button>
+            <div className="mb-[18px] flex items-center gap-4">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--accent)]">
+                <MapPin className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <strong className="block text-[15px] text-[var(--text-primary)]">
+                  Location
+                </strong>
+                <span className="text-sm text-[var(--text-muted)]">
+                  Bhakkar, Pakistan · Remote
+                </span>
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} noValidate className="space-y-6">
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="contact-name"
-                      className="mb-2 block text-sm font-medium text-[var(--text-primary)]"
-                    >
-                      Name
-                    </label>
-                    <input
-                      ref={nameRef}
-                      id="contact-name"
-                      type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Your Name"
-                      aria-invalid={!!errors.name}
-                      aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                      className={inputClass}
-                    />
-                    {errors.name && (
-                      <p id="contact-name-error" role="alert" className="mt-2 text-sm font-medium text-[#FF3B2F]">
-                        {errors.name}
-                      </p>
-                    )}
-                  </div>
+            </div>
 
-                  <div>
-                    <label
-                      htmlFor="contact-email"
-                      className="mb-2 block text-sm font-medium text-[var(--text-primary)]"
-                    >
-                      Email
-                    </label>
-                    <input
-                      ref={emailRef}
-                      id="contact-email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
-                      aria-invalid={!!errors.email}
-                      aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                      className={inputClass}
-                    />
-                    {errors.email && (
-                      <p id="contact-email-error" role="alert" className="mt-2 text-sm font-medium text-[#FF3B2F]">
-                        {errors.email}
-                      </p>
-                    )}
-                  </div>
-                </div>
+            <div className="mt-[26px] flex flex-wrap gap-3">
+              <a
+                href={PORTFOLIO_PROFILE.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-accent"
+              >
+                <Github className="h-[18px] w-[18px]" aria-hidden="true" />
+                GitHub Profile
+              </a>
+              <a
+                href={PORTFOLIO_PROFILE.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-outline"
+              >
+                <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" />
+                WhatsApp — +92 334 1365005
+              </a>
+            </div>
+          </div>
 
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 lg:col-span-7">
+            <h3 className="mb-1.5 font-display text-[21px] font-bold text-[var(--text-primary)]">
+              Send a message
+            </h3>
+            <p className="mb-[22px] text-[14.5px] text-[var(--text-muted)]">
+              Fill this in and hit send — it opens your email app with the
+              message pre-filled and addressed to me. Nothing is sent through
+              a server.
+            </p>
+
+            <form onSubmit={handleSubmit} noValidate>
+              <div className="mb-4 grid grid-cols-1 gap-3.5 min-[561px]:grid-cols-2">
                 <div>
                   <label
-                    htmlFor="contact-project-type"
-                    className="mb-2 block text-sm font-medium text-[var(--text-primary)]"
+                    htmlFor="contact-name"
+                    className="mb-[7px] block text-[13.5px] font-bold text-[var(--text-primary)]"
                   >
-                    Project Type
+                    Your name *
                   </label>
-                  <select
-                    id="contact-project-type"
-                    value={projectType}
-                    onChange={(e) => setProjectType(e.target.value)}
+                  <input
+                    ref={nameRef}
+                    id="contact-name"
+                    type="text"
+                    autoComplete="name"
+                    value={name}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      clearError('name');
+                    }}
+                    placeholder="Your full name"
+                    aria-invalid={!!errors.name}
+                    aria-describedby={
+                      errors.name ? 'contact-name-error' : undefined
+                    }
                     className={inputClass}
-                  >
-                    <option>General Inquiry</option>
-                    {SERVICES_LIST.map((service) => (
-                      <option key={service.id} value={service.title}>
-                        {service.title}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="contact-message"
-                    className="mb-2 block text-sm font-medium text-[var(--text-primary)]"
-                  >
-                    Message
-                  </label>
-                  <textarea
-                    ref={messageRef}
-                    id="contact-message"
-                    rows={5}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Share a brief overview of your project, timeline, and goals..."
-                    aria-invalid={!!errors.message}
-                    aria-describedby={errors.message ? 'contact-message-error' : undefined}
-                    className={`${inputClass} resize-y`}
                   />
-                  {errors.message && (
-                    <p id="contact-message-error" role="alert" className="mt-2 text-sm font-medium text-[#FF3B2F]">
-                      {errors.message}
+                  {errors.name && (
+                    <p
+                      id="contact-name-error"
+                      className="mb-0 mt-1.5 text-[13px] font-semibold text-[var(--accent)]"
+                    >
+                      {errors.name}
                     </p>
                   )}
                 </div>
 
-                <p className="text-sm text-[var(--text-muted)]">
-                  Sending opens your email app with the message addressed to{' '}
-                  {PORTFOLIO_PROFILE.email}.
-                </p>
+                <div>
+                  <label
+                    htmlFor="contact-email"
+                    className="mb-[7px] block text-[13.5px] font-bold text-[var(--text-primary)]"
+                  >
+                    Your email *
+                  </label>
+                  <input
+                    ref={emailRef}
+                    id="contact-email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      clearError('email');
+                    }}
+                    placeholder="you@example.com"
+                    aria-invalid={!!errors.email}
+                    aria-describedby={
+                      errors.email ? 'contact-email-error' : undefined
+                    }
+                    className={inputClass}
+                  />
+                  {errors.email && (
+                    <p
+                      id="contact-email-error"
+                      className="mb-0 mt-1.5 text-[13px] font-semibold text-[var(--accent)]"
+                    >
+                      {errors.email}
+                    </p>
+                  )}
+                </div>
+              </div>
 
-                <motion.button
-                  type="submit"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={{ duration: 0.15 }}
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#FF3B2F] px-6 py-3.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#e62e22] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3B2F] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)] cursor-pointer"
+              <div className="mb-4">
+                <label
+                  htmlFor="contact-project-type"
+                  className="mb-[7px] block text-[13.5px] font-bold text-[var(--text-primary)]"
                 >
-                  <Send className="h-4 w-4" aria-hidden="true" />
-                  <span>Send Message</span>
-                </motion.button>
-              </form>
-            )}
-          </motion.div>
+                  Project type
+                </label>
+                <select
+                  id="contact-project-type"
+                  value={projectType}
+                  onChange={(e) => setProjectType(e.target.value)}
+                  className={inputClass}
+                >
+                  {CONTACT_PROJECT_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="mb-4">
+                <label
+                  htmlFor="contact-message"
+                  className="mb-[7px] block text-[13.5px] font-bold text-[var(--text-primary)]"
+                >
+                  Your message *
+                </label>
+                <textarea
+                  ref={messageRef}
+                  id="contact-message"
+                  value={message}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    clearError('message');
+                  }}
+                  placeholder="What are you building, who is it for, and what matters most? Links and rough timelines help too."
+                  aria-invalid={!!errors.message}
+                  aria-describedby={
+                    errors.message ? 'contact-message-error' : undefined
+                  }
+                  className={`${inputClass} min-h-[120px] resize-y`}
+                />
+                {errors.message && (
+                  <p
+                    id="contact-message-error"
+                    className="mb-0 mt-1.5 text-[13px] font-semibold text-[var(--accent)]"
+                  >
+                    {errors.message}
+                  </p>
+                )}
+              </div>
+
+              <button type="submit" className="btn btn-accent w-full">
+                Send Message
+              </button>
+
+              <p className="mb-0 mt-3.5 text-[13px] text-[var(--text-muted)]">
+                This form has no backend — pressing send composes an email to{' '}
+                {PORTFOLIO_PROFILE.email} in your own email app, so you stay
+                in control of sending it.
+              </p>
+
+              <p
+                role="status"
+                className="mb-0 mt-2.5 min-h-5 text-sm font-bold text-[var(--accent)]"
+              >
+                {status}
+              </p>
+
+              {submitted && (
+                <button
+                  type="button"
+                  onClick={handleSendAnother}
+                  className="btn btn-outline mt-3 w-full"
+                >
+                  Send another message
+                </button>
+              )}
+            </form>
+          </div>
         </div>
       </div>
     </section>
