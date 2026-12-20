@@ -4,8 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  // GitHub Pages ke liye base path (repo ka naam)
-  base: '/my-Portfolio/',
+  // GitHub Pages uses the repo subpath; Vercel serves from root
+  base: process.env.VERCEL ? '/' : '/my-Portfolio/',
   plugins: [
     react(),
     tailwindcss(),
