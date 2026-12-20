@@ -1,20 +1,25 @@
+import { motion, useReducedMotion } from 'motion/react';
 import { ABOUT_STATS, PORTFOLIO_PROFILE } from '../../data/portfolio';
+import { fadeSlideUp, revealRight, revealViewport, staggerContainer } from '../../lib/motionVariants';
 
 interface AboutProps {
   onRequestCV: () => void;
 }
 
 export function About({ onRequestCV }: AboutProps) {
+  const prefersReducedMotion = useReducedMotion();
   return (
     <section id="about" className="section-pad border-t border-[var(--border-subtle)]">
       <div className="wrap">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           {/* Left: 2x2 stats grid (first on mobile) */}
-          <div className="grid grid-cols-1 gap-5 min-[481px]:grid-cols-2 lg:col-span-6">
+          <motion.div variants={staggerContainer} initial={prefersReducedMotion ? false : 'hidden'} whileInView="visible" viewport={revealViewport} className="grid grid-cols-1 gap-5 min-[481px]:grid-cols-2 lg:col-span-6">
             {ABOUT_STATS.map((stat) => (
-              <div
+              <motion.div
                 key={stat.label}
-                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-7 transition-colors hover:border-[var(--accent)] lg:p-8"
+                variants={fadeSlideUp}
+                whileHover={prefersReducedMotion ? undefined : { y: -6 }}
+                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-7 transition-[border-color,box-shadow] duration-300 hover:border-[var(--accent)] hover:shadow-[0_18px_36px_rgba(0,0,0,0.28)] lg:p-8"
               >
                 <p className="font-display text-[38px] font-bold leading-none text-[var(--accent)]">
                   {stat.value}
@@ -25,12 +30,12 @@ export function About({ onRequestCV }: AboutProps) {
                 <p className="m-0 text-sm text-[var(--text-muted)]">
                   {stat.detail}
                 </p>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
 
           {/* Right: About Me */}
-          <div className="lg:col-span-6">
+          <motion.div variants={revealRight} initial={prefersReducedMotion ? false : 'hidden'} whileInView="visible" viewport={revealViewport} className="lg:col-span-6">
             <div className="sec-head !mb-5">
               <p className="eyebrow">Introduction</p>
               <h2>About Me</h2>
@@ -97,7 +102,7 @@ export function About({ onRequestCV }: AboutProps) {
             <button type="button" onClick={onRequestCV} className="btn btn-accent">
               Request CV
             </button>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

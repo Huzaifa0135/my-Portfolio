@@ -32,3 +32,47 @@ export const staggerContainer: Variants = {
     },
   },
 };
+
+/** Shared tasteful reveal animations (headings, sections, cards). */
+export const revealUp: Variants = {
+  hidden: { opacity: 0, y: 28 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.65, ease: EASE_OUT_EXPO },
+  },
+};
+
+export const revealLeft: Variants = {
+  hidden: { opacity: 0, x: -32 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: { duration: 0.7, ease: EASE_OUT_EXPO },
+  },
+};
+
+export const revealRight: Variants = {
+  hidden: { opacity: 0, x: 32 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: { duration: 0.7, ease: EASE_OUT_EXPO },
+  },
+};
+
+export const revealScale: Variants = {
+  hidden: { opacity: 0, scale: 0.92 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    transition: { duration: 0.8, ease: EASE_OUT_EXPO },
+  },
+};
+
+/** Viewport settings for one-time section reveals. */
+export const revealViewport = {
+  once: true,
+  amount: 0.2,
+  margin: '0px 0px -8% 0px',
+} as const;

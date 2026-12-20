@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
-import { useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
+import { fadeSlideUp, revealScale, staggerContainer } from '../../lib/motionVariants';
 import { PORTFOLIO_PROFILE } from '../../data/portfolio';
 import { useTypewriter } from '../../hooks/useTypewriter';
 import { TechOrbit } from '../ui/TechOrbit';
@@ -16,21 +17,22 @@ export function Hero() {
       <div className="wrap">
         <div className="flex flex-col items-center gap-8 md:flex-row md:gap-12">
           {/* Portrait first on mobile under navbar; text left, portrait right on desktop */}
-          <div className="order-2 min-w-0 flex-1 text-center md:order-none md:text-left">
-            <p className="mb-3.5 text-sm font-semibold text-[var(--text-muted)]">
+          <motion.div variants={staggerContainer} initial={prefersReducedMotion ? false : 'hidden'} animate="visible" className="order-2 min-w-0 flex-1 text-center md:order-none md:text-left">
+            <motion.p variants={fadeSlideUp} className="mb-3.5 text-sm font-semibold text-[var(--text-muted)]">
               {PORTFOLIO_PROFILE.location}
               <span className="mx-2 text-[var(--accent)]" aria-hidden="true">
                 •
               </span>
               {PORTFOLIO_PROFILE.availability}
-            </p>
+            </motion.p>
 
-            <h1 className="mb-3.5 font-display text-[clamp(2.25rem,4.2vw,3.75rem)] font-bold leading-[1.12] tracking-[-0.02em] text-[var(--text-primary)]">
+            <motion.h1 variants={fadeSlideUp} className="mb-3.5 font-display text-[clamp(2.25rem,4.2vw,3.75rem)] font-bold leading-[1.12] tracking-[-0.02em] text-[var(--text-primary)]">
               Hi, I’m{' '}
               <span className="text-[var(--accent)]">Muhammad Huzaifa</span>
-            </h1>
+            </motion.h1>
 
-            <p
+            <motion.p
+              variants={fadeSlideUp}
               className="mb-[18px] min-h-[1.5em] text-[clamp(1.15rem,2.4vw,1.5rem)] font-semibold text-[var(--text-primary)]"
               aria-label="I am a MERN Stack Developer and Full Stack Developer"
             >
@@ -39,22 +41,22 @@ export function Hero() {
                 {roleText}
               </span>
               <span className="type-cursor" aria-hidden="true" />
-            </p>
+            </motion.p>
 
-            <p className="mx-auto max-w-[36rem] text-[17px] text-[var(--text-muted)] md:mx-0">
+            <motion.p variants={fadeSlideUp} className="mx-auto max-w-[36rem] text-[17px] text-[var(--text-muted)] md:mx-0">
               {PORTFOLIO_PROFILE.heroLead}
-            </p>
+            </motion.p>
 
-            <div className="mt-[30px] flex flex-wrap justify-center gap-3.5 md:justify-start">
+            <motion.div variants={fadeSlideUp} className="mt-[30px] flex flex-wrap justify-center gap-3.5 md:justify-start">
               <a href="#contact" className="btn btn-accent">
                 Hire Me
               </a>
               <a href="#projects" className="btn btn-outline">
                 View Work
               </a>
-            </div>
+            </motion.div>
 
-            <div className="mt-[26px] flex flex-wrap justify-center gap-x-[22px] gap-y-2 text-sm font-semibold text-[var(--text-muted)] md:justify-start">
+            <motion.div variants={fadeSlideUp} className="mt-[26px] flex flex-wrap justify-center gap-x-[22px] gap-y-2 text-sm font-semibold text-[var(--text-muted)] md:justify-start">
               <a
                 href={`mailto:${PORTFOLIO_PROFILE.email}`}
                 className="underline decoration-dotted underline-offset-4 transition-colors hover:text-[var(--accent)]"
@@ -69,11 +71,14 @@ export function Hero() {
               >
                 github.com/huzaifa0135
               </a>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
 
           {/* Portrait with orbiting tech-icon ring */}
-          <div
+          <motion.div
+            variants={revealScale}
+            initial={prefersReducedMotion ? false : 'hidden'}
+            animate="visible"
             className="tech-orbit-wrap relative order-1 aspect-square shrink-0 md:order-none [--pw:min(68vw,17.5rem)] md:[--pw:min(30rem,92vw)]"
             style={{ width: 'var(--pw)' } as CSSProperties}
           >
@@ -102,7 +107,7 @@ export function Hero() {
               </picture>
             </div>
             <TechOrbit />
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

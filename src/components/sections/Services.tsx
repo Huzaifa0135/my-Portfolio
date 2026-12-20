@@ -9,7 +9,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { SERVICES_LIST, type ServiceItem } from '../../data/portfolio';
-import { EASE_SERVICES } from '../../lib/motionVariants';
+import { EASE_SERVICES, revealUp, revealViewport } from '../../lib/motionVariants';
 import type { ContactPrefill } from './Contact';
 
 const SERVICE_ICONS: Record<ServiceItem['iconName'], typeof Code2> = {
@@ -109,14 +109,14 @@ export function Services({ onSelectServiceForContact }: ServicesProps) {
       className="section-pad overflow-x-clip border-t border-[var(--border-subtle)]"
     >
       <div className="wrap">
-        <div className="sec-head sec-head-center">
+        <motion.div variants={revealUp} initial={prefersReducedMotion ? false : 'hidden'} whileInView="visible" viewport={revealViewport} className="sec-head sec-head-center">
           <p className="eyebrow">Capabilities</p>
           <h2>My Services</h2>
           <p>
             Each service is scoped clearly, so you know exactly what’s included
             before we start. Open any service to see the details.
           </p>
-        </div>
+        </motion.div>
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
           {SERVICES_LIST.map((service, index) => {
@@ -134,7 +134,7 @@ export function Services({ onSelectServiceForContact }: ServicesProps) {
                 viewport={{ once: false, amount: 0.08, margin: '0px 0px -6% 0px' }}
                 className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1.5 hover:border-[var(--accent)] hover:shadow-[0_18px_36px_rgba(0,0,0,0.28)]"
               >
-                <div className="mb-5 grid h-12 w-12 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] transition-colors duration-300 group-hover:bg-[var(--accent)] group-hover:text-white">
+                <div className="mb-5 grid h-12 w-12 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] transition-all duration-300 group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-[var(--accent)] group-hover:text-white">
                   <IconComponent className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
                 </div>
                 <h3 className="mb-2 font-display text-[19px] font-bold text-[var(--text-primary)]">

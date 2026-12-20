@@ -160,7 +160,8 @@ h4,
   border: 1px solid transparent;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease,
+    transform 0.25s ease, box-shadow 0.25s ease;
 }
 .btn-accent {
   background: var(--accent);
@@ -168,6 +169,8 @@ h4,
 }
 .btn-accent:hover {
   background: var(--accent-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px var(--accent-soft);
 }
 .btn-outline {
   background: transparent;
@@ -176,6 +179,7 @@ h4,
 }
 .btn-outline:hover {
   background: var(--accent-soft);
+  transform: translateY(-2px);
 }
 .btn-sm {
   min-height: 40px;
@@ -402,26 +406,19 @@ header.is-scrolled .nav-bar {
   animation-play-state: paused;
 }
 
-/* Projects marquee: content travels slowly left to right */
-@keyframes marquee-right {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
+/* Projects 3D coverflow: perspective stage, cards offset from centre by
+   --coverflow-offset per step (side cards peek in on mobile, sit beside
+   the centre card on desktop). Progress line matches the 4s auto-rotate. */
+.coverflow-stage {
+  --coverflow-offset: clamp(205px, 57vw, 375px);
+  perspective: 1400px;
 }
-.projects-marquee {
-  overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, black 48px, black calc(100% - 48px), transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 48px, black calc(100% - 48px), transparent);
+@keyframes coverflow-progress {
+  from { width: 0; }
+  to { width: calc(100% - 24px); }
 }
-.projects-marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee-right 70s linear infinite;
-  will-change: transform;
-}
-.projects-marquee:hover .projects-marquee-track,
-.projects-marquee:focus-within .projects-marquee-track,
-.projects-marquee.is-paused .projects-marquee-track {
-  animation-play-state: paused;
+.coverflow-progress {
+  animation: coverflow-progress 4s linear forwards;
 }
 
 /* Native dialogs, as in the tested version */
@@ -479,12 +476,6 @@ dialog.cv-dialog::backdrop {
   *::after {
     animation: none !important;
     transition: none !important;
-  }
-  .projects-marquee {
-    overflow-x: auto;
-    mask-image: none;
-    -webkit-mask-image: none;
-    padding-bottom: 12px;
   }
 }
 
