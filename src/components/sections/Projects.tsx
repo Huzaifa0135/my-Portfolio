@@ -80,25 +80,28 @@ export function Projects() {
   const [virtualIndex, setVirtualIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [cycle, setCycle] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
-  const [isTouching, setIsTouching] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
+  // Rotation pauses only while the pointer is over the centre (focused)
+  // card, or that card contains keyboard focus. Hovering/touching the
+  // section, side cards, tabs, or dots never pauses it.
+  const [isCentreHovered, setIsCentreHovered] = useState(false);
+  const [isCentreFocused, setIsCentreFocused] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
+  const [isSmallScreen, setIsSmallScreen] = useState(false);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const dragStartX = useRef<number | null>(null);
   const lastDragEndedAt = useRef(0);
+  const remainingRef = useRef(AUTO_ROTATE_MS);
+  const deadlineRef = useRef(0);
+  const lastCycleRef = useRef(0);
   const prefersReducedMotion = useReducedMotion();
 
   const total = FEATURED_PROJECTS.length;
   const selectedIndex = ((virtualIndex % total) + total) % total;
   const paused = Boolean(
     prefersReducedMotion ||
-      isHovered ||
-      isFocused ||
-      isTouching ||
-      isDragging ||
+      isCentreHovered ||
+      isCentreFocused ||
       isHidden ||
       activeProject,
   );
@@ -109,6 +112,14 @@ export function Projects() {
     if (activeProject && !dialog.open) dialog.showModal();
     else if (!activeProject && dialog.open) dialog.close();
   }, [activeProject]);
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 639px)');
+    const onChange = () => setIsSmallScreen(query.matches);
+    onChange();
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     const onVisibility = () => setIsHidden(document.hidden);
@@ -133,15 +144,26 @@ export function Projects() {
     go(delta);
   };
 
-  // Sequential auto-rotate every 4 seconds; any manual move resets it.
+  // Sequential auto-rotate every 4 seconds, continuously. It pauses only
+  // on the centre card (see above) plus dialog/hidden/reduced-motion
+  // safety pauses. Remaining time is preserved across a pause so the
+  // progress line and timer stay in sync; any manual move resets both.
   useEffect(() => {
+    if (cycle !== lastCycleRef.current) {
+      lastCycleRef.current = cycle;
+      remainingRef.current = AUTO_ROTATE_MS;
+    }
     if (paused) return;
+    deadlineRef.current = Date.now() + remainingRef.current;
     const timer = window.setTimeout(() => {
       setDirection(1);
       setVirtualIndex((v) => v + 1);
       setCycle((c) => c + 1);
-    }, AUTO_ROTATE_MS);
-    return () => window.clearTimeout(timer);
+    }, remainingRef.current);
+    return () => {
+      window.clearTimeout(timer);
+      remainingRef.current = Math.max(0, deadlineRef.current - Date.now());
+    };
   }, [paused, virtualIndex, cycle]);
 
   // Position of a card relative to the centre, in card steps. The copy of
@@ -166,8 +188,6 @@ export function Projects() {
     if (dragStartX.current === null) return;
     const startX = dragStartX.current;
     dragStartX.current = null;
-    setIsDragging(false);
-    setIsTouching(false);
     if (clientX === null) return;
     const deltaX = clientX - startX;
     if (Math.abs(deltaX) >= SWIPE_THRESHOLD_PX) {
@@ -199,19 +219,7 @@ export function Projects() {
           </p>
         </motion.div>
 
-        <div
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-          onFocus={() => setIsFocused(true)}
-          onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-              setIsFocused(false);
-            }
-          }}
-          onTouchStart={() => setIsTouching(true)}
-          onTouchEnd={() => setIsTouching(false)}
-          onTouchCancel={() => setIsTouching(false)}
-        >
+        <div>
           {/* 3D coverflow: centre card large and front, neighbours smaller,
               rotated in perspective, far card faded out behind. */}
           <div
@@ -237,14 +245,13 @@ export function Projects() {
             onPointerDown={(e) => {
               if (!e.isPrimary) return;
               dragStartX.current = e.clientX;
-              setIsDragging(true);
             }}
             onPointerUp={(e) => endDrag(e.clientX)}
             onPointerCancel={() => endDrag(null)}
             onPointerLeave={(e) => {
               if (dragStartX.current !== null) endDrag(e.clientX);
             }}
-            className="coverflow-stage relative mx-auto h-[590px] max-w-6xl cursor-grab touch-pan-y select-none active:cursor-grabbing sm:h-[650px]"
+            className="coverflow-stage relative mx-auto h-[610px] max-w-6xl cursor-grab touch-pan-y select-none active:cursor-grabbing sm:h-[650px]"
           >
             {FEATURED_PROJECTS.map((project, index) => {
               const offset = offsetFor(index);
@@ -256,10 +263,20 @@ export function Projects() {
                   initial={false}
                   animate={{
                     x: `calc(-50% + (var(--coverflow-offset) * ${offset}))`,
-                    rotateY: prefersReducedMotion ? 0 : offset * 28,
-                    scale: isCentre ? 1 : distance === 1 ? 0.82 : 0.68,
+                    rotateY: prefersReducedMotion
+                      ? 0
+                      : offset * (isSmallScreen ? 24 : 28),
+                    scale: isCentre
+                      ? 1
+                      : distance === 1
+                        ? isSmallScreen
+                          ? 0.78
+                          : 0.82
+                        : 0.68,
                     opacity: distance >= 2 ? 0 : 1,
-                    filter: isCentre ? 'brightness(1)' : 'brightness(0.72)',
+                    filter: isCentre
+                      ? 'brightness(1)'
+                      : `brightness(${isSmallScreen ? 0.88 : 0.72})`,
                   }}
                   transition={
                     prefersReducedMotion
@@ -277,6 +294,23 @@ export function Projects() {
                       ? `Project ${index + 1} of ${total}: ${project.title}`
                       : undefined
                   }
+                  onPointerEnter={() => {
+                    if (isCentre) setIsCentreHovered(true);
+                  }}
+                  onPointerLeave={() => {
+                    if (isCentre) setIsCentreHovered(false);
+                  }}
+                  onFocus={() => {
+                    if (isCentre) setIsCentreFocused(true);
+                  }}
+                  onBlur={(e) => {
+                    if (
+                      isCentre &&
+                      !e.currentTarget.contains(e.relatedTarget as Node)
+                    ) {
+                      setIsCentreFocused(false);
+                    }
+                  }}
                   onClick={() => {
                     if (isCentre) return;
                     // A swipe ends with a click on the card under the
@@ -284,7 +318,7 @@ export function Projects() {
                     if (Date.now() - lastDragEndedAt.current < 250) return;
                     select(index);
                   }}
-                  className={`absolute left-1/2 top-0 flex h-[565px] w-[min(34rem,86vw)] flex-col overflow-hidden rounded-2xl border bg-[var(--bg-surface)] sm:h-[625px] ${
+                  className={`absolute left-1/2 top-0 flex h-[585px] w-[min(340px,72vw)] flex-col overflow-hidden rounded-2xl border bg-[var(--bg-surface)] sm:h-[625px] sm:w-[min(34rem,86vw)] ${
                     isCentre
                       ? 'border-[var(--accent)] shadow-[0_24px_48px_rgba(0,0,0,0.38)]'
                       : 'cursor-pointer border-[var(--border-subtle)] shadow-[0_16px_34px_rgba(0,0,0,0.3)]'
@@ -293,7 +327,7 @@ export function Projects() {
                   <div className="aspect-video shrink-0 overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]">
                     <ProjectPhoto project={project} />
                   </div>
-                  <div className="flex min-h-0 flex-1 flex-col p-5 sm:p-7">
+                  <div className="flex min-h-0 flex-1 flex-col p-4 sm:p-7">
                     <p className="mb-2.5 flex gap-2.5 font-mono text-xs uppercase tracking-[0.04em] text-[var(--text-muted)]">
                       <span>{project.category}</span>
                       <span className="font-semibold text-[var(--accent)]">
@@ -303,10 +337,10 @@ export function Projects() {
                         {index + 1} / {total}
                       </span>
                     </p>
-                    <h3 className="mb-2.5 font-display text-[26px] font-bold leading-tight text-[var(--text-primary)]">
+                    <h3 className="mb-2.5 font-display text-[22px] font-bold leading-tight text-[var(--text-primary)] sm:text-[26px]">
                       {project.title}
                     </h3>
-                    <p className="mb-5 text-[15.5px] text-[var(--text-muted)]">
+                    <p className="mb-4 text-sm leading-relaxed text-[var(--text-muted)] sm:mb-5 sm:text-[15.5px]">
                       {project.description}
                     </p>
                     <div className="mb-6 flex flex-wrap gap-[7px]">

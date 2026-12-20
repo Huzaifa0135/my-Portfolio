@@ -413,6 +413,13 @@ header.is-scrolled .nav-bar {
   --coverflow-offset: clamp(205px, 57vw, 375px);
   perspective: 1400px;
 }
+@media (max-width: 639px) {
+  .coverflow-stage {
+    /* Centre card is 72vw; a 46vw step leaves both angled side cards
+       clearly peeking in, like the large-screen coverflow. */
+    --coverflow-offset: 46vw;
+  }
+}
 @keyframes coverflow-progress {
   from { width: 0; }
   to { width: calc(100% - 24px); }
