@@ -78,7 +78,6 @@ export function Projects() {
   // wrapping 3 -> 0, so every card always travels the shortest way around
   // the loop and the far card crosses behind the stage while invisible.
   const [virtualIndex, setVirtualIndex] = useState(0);
-  const [direction, setDirection] = useState(1);
   const [cycle, setCycle] = useState(0);
   // Rotation pauses only while the pointer is over the centre (focused)
   // card, or that card contains keyboard focus. Hovering/touching the
@@ -132,7 +131,6 @@ export function Projects() {
       setCycle((c) => c + 1);
       return;
     }
-    setDirection(delta > 0 ? 1 : -1);
     setVirtualIndex((v) => v + delta);
     setCycle((c) => c + 1);
   };
@@ -156,7 +154,6 @@ export function Projects() {
     if (paused) return;
     deadlineRef.current = Date.now() + remainingRef.current;
     const timer = window.setTimeout(() => {
-      setDirection(1);
       setVirtualIndex((v) => v + 1);
       setCycle((c) => c + 1);
     }, remainingRef.current);
@@ -166,23 +163,12 @@ export function Projects() {
     };
   }, [paused, virtualIndex, cycle]);
 
-  // Position of a card relative to the centre, in card steps. The copy of
-  // the card nearest the current virtual position wins; an exact tie (the
-  // far card) sits on the side the carousel is travelling towards.
-  const offsetFor = (index: number) => {
-    let best = index - virtualIndex;
-    for (let k = -2; k <= 2; k += 1) {
-      const candidate = index + k * total - virtualIndex;
-      if (
-        Math.abs(candidate) < Math.abs(best) ||
-        (Math.abs(candidate) === Math.abs(best) &&
-          Math.sign(candidate) === direction)
-      ) {
-        best = candidate;
-      }
-    }
-    return best;
-  };
+  // Fixed slots -2..+2 around the centre, keyed by absolute virtual
+  // position. Each step every existing copy moves exactly one slot in the
+  // same direction, a new invisible copy enters at the far slot, and the
+  // old far copy leaves — offsets can never drift, so the centre and both
+  // side cards are always present and the stage can never go blank.
+  const slots = [-2, -1, 0, 1, 2];
 
   const endDrag = (clientX: number | null) => {
     if (dragStartX.current === null) return;
@@ -253,13 +239,16 @@ export function Projects() {
             }}
             className="coverflow-stage relative mx-auto h-[610px] max-w-6xl cursor-grab touch-pan-y select-none active:cursor-grabbing sm:h-[650px]"
           >
-            {FEATURED_PROJECTS.map((project, index) => {
-              const offset = offsetFor(index);
+            {slots.map((offset) => {
+              const virtualPosition = virtualIndex + offset;
+              const index =
+                ((virtualPosition % total) + total) % total;
+              const project = FEATURED_PROJECTS[index];
               const distance = Math.abs(offset);
               const isCentre = offset === 0;
               return (
                 <motion.article
-                  key={project.id}
+                  key={virtualPosition}
                   initial={false}
                   animate={{
                     x: `calc(-50% + (var(--coverflow-offset) * ${offset}))`,
@@ -316,7 +305,7 @@ export function Projects() {
                     // A swipe ends with a click on the card under the
                     // pointer; ignore that click so one gesture moves once.
                     if (Date.now() - lastDragEndedAt.current < 250) return;
-                    select(index);
+                    go(offset);
                   }}
                   className={`absolute left-1/2 top-0 flex h-[585px] w-[min(340px,72vw)] flex-col overflow-hidden rounded-2xl border bg-[var(--bg-surface)] sm:h-[625px] sm:w-[min(34rem,86vw)] ${
                     isCentre
@@ -360,7 +349,7 @@ export function Projects() {
                         onClick={(e) => {
                           e.stopPropagation();
                           if (isCentre) setActiveProject(project);
-                          else select(index);
+                          else go(offset);
                         }}
                         className="btn btn-accent btn-sm"
                       >
