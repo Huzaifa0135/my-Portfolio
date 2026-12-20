@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Github, Mail, MapPin, MessageCircle } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { revealLeft, revealRight, revealViewport } from '../../lib/motionVariants';
 import {
   CONTACT_PROJECT_TYPES,
   PORTFOLIO_PROFILE,
@@ -25,6 +27,7 @@ const inputClass =
   'w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-3 text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none aria-[invalid=true]:border-[var(--accent)]';
 
 export function Contact({ prefill = null }: ContactProps) {
+  const prefersReducedMotion = useReducedMotion();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [projectType, setProjectType] = useState(CONTACT_PROJECT_TYPES[0]);
@@ -32,6 +35,9 @@ export function Contact({ prefill = null }: ContactProps) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendFailed, setSendFailed] = useState(false);
+  const [honeypot, setHoneypot] = useState('');
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -47,8 +53,28 @@ export function Contact({ prefill = null }: ContactProps) {
     setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const mailtoHref = () => {
+    const subject = encodeURIComponent(
+      `Project inquiry — ${projectType} — from ${name.trim()}`
+    );
+    const body = encodeURIComponent(
+      [
+        'Hi Huzaifa,',
+        '',
+        message.trim(),
+        '',
+        '—',
+        `Name: ${name.trim()}`,
+        `Email: ${email.trim()}`,
+        `Project type: ${projectType}`,
+      ].join('\n')
+    );
+    return `mailto:${PORTFOLIO_PROFILE.email}?subject=${subject}&body=${body}`;
+  };
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (sending) return;
 
     const nextErrors: FieldErrors = {};
     if (!name.trim()) nextErrors.name = 'Please enter your name.';
@@ -70,27 +96,63 @@ export function Contact({ prefill = null }: ContactProps) {
       return;
     }
 
-    const subject = encodeURIComponent(
-      `Project inquiry — ${projectType} — from ${name.trim()}`
-    );
-    const body = encodeURIComponent(
-      [
-        'Hi Huzaifa,',
-        '',
-        message.trim(),
-        '',
-        '—',
-        `Name: ${name.trim()}`,
-        `Email: ${email.trim()}`,
-        `Project type: ${projectType}`,
-      ].join('\n')
-    );
+    setSending(true);
+    setSendFailed(false);
+    setSubmitted(false);
+    setStatus('Sending your message…');
 
-    window.location.href = `mailto:${PORTFOLIO_PROFILE.email}?subject=${subject}&body=${body}`;
-    setStatus(
-      `Your email app should now open with your message addressed to ${PORTFOLIO_PROFILE.email} — just press send there to deliver it. Nothing was sent by this website.`
-    );
-    setSubmitted(true);
+    try {
+      const response = await fetch(
+        `https://formsubmit.co/ajax/${PORTFOLIO_PROFILE.email}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            name: name.trim(),
+            email: email.trim(),
+            projectType,
+            message: message.trim(),
+            _subject: `Project inquiry — ${projectType} — from ${name.trim()}`,
+            _template: 'table',
+            _captcha: 'false',
+            _honey: honeypot,
+            _replyto: email.trim(),
+          }),
+        }
+      );
+
+      const data = (await response.json().catch(() => null)) as {
+        success?: boolean | string;
+        message?: string;
+      } | null;
+      const succeeded =
+        response.ok &&
+        (data?.success === true || data?.success === 'true');
+
+      if (!succeeded) {
+        const activationNeeded = /activat/i.test(data?.message ?? '');
+        setSendFailed(true);
+        setStatus(
+          activationNeeded
+            ? 'The contact form still needs one-time activation by Huzaifa before messages can be delivered. Please use the email app button below for now.'
+            : 'Sorry, your message could not be sent just now. Please try again, or use the email app button below.'
+        );
+        return;
+      }
+
+      setStatus('Message sent successfully. Huzaifa will reply soon.');
+      setSubmitted(true);
+    } catch {
+      setSendFailed(true);
+      setStatus(
+        'Sorry, your message could not be sent just now. Please check your connection and try again, or use the email app button below.'
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   const handleSendAnother = () => {
@@ -101,6 +163,8 @@ export function Contact({ prefill = null }: ContactProps) {
     setErrors({});
     setStatus('');
     setSubmitted(false);
+    setSendFailed(false);
+    setHoneypot('');
     nameRef.current?.focus();
   };
 
@@ -111,7 +175,7 @@ export function Contact({ prefill = null }: ContactProps) {
     >
       <div className="wrap">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+          <motion.div variants={revealLeft} initial={prefersReducedMotion ? false : 'hidden'} whileInView="visible" viewport={revealViewport} className="lg:col-span-5">
             <div className="sec-head !mb-4">
               <p className="eyebrow">Get In Touch</p>
               <h2>Contact Me</h2>
@@ -172,19 +236,28 @@ export function Contact({ prefill = null }: ContactProps) {
                 WhatsApp — +92 334 1365005
               </a>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 lg:col-span-7">
+          <motion.div variants={revealRight} initial={prefersReducedMotion ? false : 'hidden'} whileInView="visible" viewport={revealViewport} className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 lg:col-span-7">
             <h3 className="mb-1.5 font-display text-[21px] font-bold text-[var(--text-primary)]">
               Send a message
             </h3>
             <p className="mb-[22px] text-[14.5px] text-[var(--text-muted)]">
-              Fill this in and hit send — it opens your email app with the
-              message pre-filled and addressed to me. Nothing is sent through
-              a server.
+              Fill this in and hit send — your message is delivered directly
+              to my Gmail inbox, no email app needed.
             </p>
 
             <form onSubmit={handleSubmit} noValidate>
+              <input
+                type="text"
+                name="_honey"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                className="hidden"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+              />
               <div className="mb-4 grid grid-cols-1 gap-3.5 min-[561px]:grid-cols-2">
                 <div>
                   <label
@@ -308,14 +381,17 @@ export function Contact({ prefill = null }: ContactProps) {
                 )}
               </div>
 
-              <button type="submit" className="btn btn-accent w-full">
-                Send Message
+              <button
+                type="submit"
+                disabled={sending}
+                className="btn btn-accent w-full disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {sending ? 'Sending...' : 'Send Message'}
               </button>
 
               <p className="mb-0 mt-3.5 text-[13px] text-[var(--text-muted)]">
-                This form has no backend — pressing send composes an email to{' '}
-                {PORTFOLIO_PROFILE.email} in your own email app, so you stay
-                in control of sending it.
+                Your message goes straight to {PORTFOLIO_PROFILE.email}. I
+                read every message myself and reply as soon as I can.
               </p>
 
               <p
@@ -324,6 +400,12 @@ export function Contact({ prefill = null }: ContactProps) {
               >
                 {status}
               </p>
+
+              {sendFailed && (
+                <a href={mailtoHref()} className="btn btn-outline mt-3 w-full">
+                  Open email app instead
+                </a>
+              )}
 
               {submitted && (
                 <button
@@ -335,7 +417,7 @@ export function Contact({ prefill = null }: ContactProps) {
                 </button>
               )}
             </form>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

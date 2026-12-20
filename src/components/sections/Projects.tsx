@@ -1,21 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { revealUp, revealViewport } from '../../lib/motionVariants';
 import {
   FEATURED_PROJECTS,
   PORTFOLIO_PROFILE,
   type ProjectItem,
 } from '../../data/portfolio';
 
+const AUTO_ROTATE_MS = 4000;
+const SWIPE_THRESHOLD_PX = 48;
+
 function ProjectPhoto({
   project,
-  dialog = false,
+  variant = 'card',
 }: {
   project: ProjectItem;
-  dialog?: boolean;
+  variant?: 'card' | 'dialog';
 }) {
   if (!project.imageWebp || !project.imageJpg) {
-    // EasyPaisa labelled terminal concept visual, as in the tested version
     return (
-      <div className="flex min-h-[190px] flex-col border-b border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-[18px]">
+      <div className="flex h-full flex-col bg-[var(--bg-surface-elevated)] p-[18px]">
         <span className="self-start rounded-full border border-white/20 bg-black/50 px-[9px] py-[5px] font-mono text-[10.5px] uppercase tracking-wide text-[#ffd9d5]">
           Concept visual — terminal
         </span>
@@ -56,91 +60,121 @@ function ProjectPhoto({
         height={project.imageHeight}
         loading="lazy"
         decoding="async"
+        draggable={false}
         className={
-          dialog
+          variant === 'dialog'
             ? 'h-auto max-h-[62vh] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] object-contain'
-            : `h-full w-full object-cover ${project.imagePositionTop ? 'object-top' : 'object-center'}`
+            : `h-full w-full select-none object-cover ${project.imagePositionTop ? 'object-top' : 'object-center'}`
         }
       />
     </picture>
   );
 }
 
-function ProjectCard({
-  project,
-  duplicate = false,
-  onOpen,
-}: {
-  project: ProjectItem;
-  duplicate?: boolean;
-  onOpen: (project: ProjectItem) => void;
-}) {
-  return (
-    <article className="flex w-[min(380px,86vw)] shrink-0 flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-colors hover:border-[var(--accent)]">
-      {project.imageWebp ? (
-        <div className="aspect-[16/10] overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]">
-          <ProjectPhoto project={project} />
-        </div>
-      ) : (
-        <ProjectPhoto project={project} />
-      )}
-
-      <div className="flex flex-1 flex-col p-6">
-        <p className="mb-2.5 flex gap-2.5 font-mono text-xs uppercase tracking-[0.04em] text-[var(--text-muted)]">
-          <span>{project.category}</span>
-          <span className="font-semibold text-[var(--accent)]">
-            {project.year}
-          </span>
-        </p>
-        <h3 className="mb-2 font-display text-[22px] font-bold text-[var(--text-primary)]">
-          {project.title}
-        </h3>
-        <p className="mb-4 flex-1 text-[14.5px] text-[var(--text-muted)]">
-          {project.description}
-        </p>
-        <div className="mb-[18px] flex flex-wrap gap-[7px]">
-          {project.techStack.map((tech) => (
-            <span
-              key={tech}
-              className="rounded-full border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-[11px] py-1.5 font-mono text-xs font-medium text-[var(--text-primary)]"
-            >
-              {tech}
-            </span>
-          ))}
-        </div>
-        <button
-          type="button"
-          tabIndex={duplicate ? -1 : undefined}
-          onClick={() => onOpen(project)}
-          className="btn btn-accent btn-sm self-start"
-        >
-          View case study
-        </button>
-        {project.note && (
-          <p className="mb-0 mt-3 text-[12.5px] text-[var(--text-muted)]">
-            {project.note}
-          </p>
-        )}
-      </div>
-    </article>
-  );
-}
-
 export function Projects() {
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
-  const [marqueePaused, setMarqueePaused] = useState(false);
+
+  // virtualIndex keeps increasing/decreasing past the ends instead of
+  // wrapping 3 -> 0, so every card always travels the shortest way around
+  // the loop and the far card crosses behind the stage while invisible.
+  const [virtualIndex, setVirtualIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [cycle, setCycle] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [isTouching, setIsTouching] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
+
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const resumeTimer = useRef<number | undefined>(undefined);
+  const dragStartX = useRef<number | null>(null);
+  const lastDragEndedAt = useRef(0);
+  const prefersReducedMotion = useReducedMotion();
+
+  const total = FEATURED_PROJECTS.length;
+  const selectedIndex = ((virtualIndex % total) + total) % total;
+  const paused = Boolean(
+    prefersReducedMotion ||
+      isHovered ||
+      isFocused ||
+      isTouching ||
+      isDragging ||
+      isHidden ||
+      activeProject,
+  );
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (activeProject && !dialog.open) {
-      dialog.showModal();
-    } else if (!activeProject && dialog.open) {
-      dialog.close();
-    }
+    if (activeProject && !dialog.open) dialog.showModal();
+    else if (!activeProject && dialog.open) dialog.close();
   }, [activeProject]);
+
+  useEffect(() => {
+    const onVisibility = () => setIsHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  const go = (delta: number) => {
+    if (delta === 0) {
+      setCycle((c) => c + 1);
+      return;
+    }
+    setDirection(delta > 0 ? 1 : -1);
+    setVirtualIndex((v) => v + delta);
+    setCycle((c) => c + 1);
+  };
+
+  const select = (index: number) => {
+    // Shortest signed distance from the current card to the target.
+    let delta = (((index - selectedIndex) % total) + total) % total;
+    if (delta > total / 2) delta -= total;
+    go(delta);
+  };
+
+  // Sequential auto-rotate every 4 seconds; any manual move resets it.
+  useEffect(() => {
+    if (paused) return;
+    const timer = window.setTimeout(() => {
+      setDirection(1);
+      setVirtualIndex((v) => v + 1);
+      setCycle((c) => c + 1);
+    }, AUTO_ROTATE_MS);
+    return () => window.clearTimeout(timer);
+  }, [paused, virtualIndex, cycle]);
+
+  // Position of a card relative to the centre, in card steps. The copy of
+  // the card nearest the current virtual position wins; an exact tie (the
+  // far card) sits on the side the carousel is travelling towards.
+  const offsetFor = (index: number) => {
+    let best = index - virtualIndex;
+    for (let k = -2; k <= 2; k += 1) {
+      const candidate = index + k * total - virtualIndex;
+      if (
+        Math.abs(candidate) < Math.abs(best) ||
+        (Math.abs(candidate) === Math.abs(best) &&
+          Math.sign(candidate) === direction)
+      ) {
+        best = candidate;
+      }
+    }
+    return best;
+  };
+
+  const endDrag = (clientX: number | null) => {
+    if (dragStartX.current === null) return;
+    const startX = dragStartX.current;
+    dragStartX.current = null;
+    setIsDragging(false);
+    setIsTouching(false);
+    if (clientX === null) return;
+    const deltaX = clientX - startX;
+    if (Math.abs(deltaX) >= SWIPE_THRESHOLD_PX) {
+      lastDragEndedAt.current = Date.now();
+      go(deltaX < 0 ? 1 : -1);
+    }
+  };
 
   return (
     <section
@@ -148,48 +182,245 @@ export function Projects() {
       className="section-pad overflow-x-clip border-t border-[var(--border-subtle)]"
     >
       <div className="wrap">
-        <div className="sec-head">
+        <motion.div
+          variants={revealUp}
+          initial={prefersReducedMotion ? false : 'hidden'}
+          whileInView="visible"
+          viewport={revealViewport}
+          className="sec-head"
+        >
           <p className="eyebrow">Selected Work</p>
           <h2>Featured Projects</h2>
           <p>
-            Four real projects, described honestly. The row moves on its own —
-            hover or tap to pause it — and each case study covers the problem,
-            what I built, and how it’s put together.
+            Four real projects, described honestly. The cards rotate by
+            themselves every few seconds — tap a side card, swipe, or choose a
+            project name below to explore it, and open each case study for the
+            problem, what I built, and how it’s put together.
           </p>
-        </div>
-      </div>
+        </motion.div>
 
-      {/* One row moving slowly left to right; pause on hover/focus/touch */}
-      <div
-        className={`projects-marquee ${marqueePaused ? 'is-paused' : ''}`}
-        onTouchStart={() => {
-          window.clearTimeout(resumeTimer.current);
-          setMarqueePaused(true);
-        }}
-        onTouchEnd={() => {
-          resumeTimer.current = window.setTimeout(
-            () => setMarqueePaused(false),
-            1200
-          );
-        }}
-      >
-        <div className="projects-marquee-track">
-          {[false, true].map((duplicate) => (
-            <div
-              key={duplicate ? 'clone' : 'original'}
-              className="flex gap-8 pr-8"
-              aria-hidden={duplicate || undefined}
-            >
-              {FEATURED_PROJECTS.map((project) => (
-                <ProjectCard
-                  key={`${duplicate ? 'clone-' : ''}${project.id}`}
-                  project={project}
-                  duplicate={duplicate}
-                  onOpen={setActiveProject}
-                />
-              ))}
-            </div>
-          ))}
+        <div
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onFocus={() => setIsFocused(true)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+              setIsFocused(false);
+            }
+          }}
+          onTouchStart={() => setIsTouching(true)}
+          onTouchEnd={() => setIsTouching(false)}
+          onTouchCancel={() => setIsTouching(false)}
+        >
+          {/* 3D coverflow: centre card large and front, neighbours smaller,
+              rotated in perspective, far card faded out behind. */}
+          <div
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Featured projects. Use left and right arrow keys to change project."
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                go(1);
+              } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                go(-1);
+              } else if (e.key === 'Home') {
+                e.preventDefault();
+                select(0);
+              } else if (e.key === 'End') {
+                e.preventDefault();
+                select(total - 1);
+              }
+            }}
+            onPointerDown={(e) => {
+              if (!e.isPrimary) return;
+              dragStartX.current = e.clientX;
+              setIsDragging(true);
+            }}
+            onPointerUp={(e) => endDrag(e.clientX)}
+            onPointerCancel={() => endDrag(null)}
+            onPointerLeave={(e) => {
+              if (dragStartX.current !== null) endDrag(e.clientX);
+            }}
+            className="coverflow-stage relative mx-auto h-[590px] max-w-6xl cursor-grab touch-pan-y select-none active:cursor-grabbing sm:h-[650px]"
+          >
+            {FEATURED_PROJECTS.map((project, index) => {
+              const offset = offsetFor(index);
+              const distance = Math.abs(offset);
+              const isCentre = offset === 0;
+              return (
+                <motion.article
+                  key={project.id}
+                  initial={false}
+                  animate={{
+                    x: `calc(-50% + (var(--coverflow-offset) * ${offset}))`,
+                    rotateY: prefersReducedMotion ? 0 : offset * 28,
+                    scale: isCentre ? 1 : distance === 1 ? 0.82 : 0.68,
+                    opacity: distance >= 2 ? 0 : 1,
+                    filter: isCentre ? 'brightness(1)' : 'brightness(0.72)',
+                  }}
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0 }
+                      : { type: 'spring', stiffness: 180, damping: 26, mass: 0.8 }
+                  }
+                  style={{
+                    zIndex: 30 - distance * 10,
+                    pointerEvents: distance >= 2 ? 'none' : 'auto',
+                    transformStyle: 'preserve-3d',
+                  }}
+                  aria-hidden={!isCentre || undefined}
+                  aria-label={
+                    isCentre
+                      ? `Project ${index + 1} of ${total}: ${project.title}`
+                      : undefined
+                  }
+                  onClick={() => {
+                    if (isCentre) return;
+                    // A swipe ends with a click on the card under the
+                    // pointer; ignore that click so one gesture moves once.
+                    if (Date.now() - lastDragEndedAt.current < 250) return;
+                    select(index);
+                  }}
+                  className={`absolute left-1/2 top-0 flex h-[565px] w-[min(34rem,86vw)] flex-col overflow-hidden rounded-2xl border bg-[var(--bg-surface)] sm:h-[625px] ${
+                    isCentre
+                      ? 'border-[var(--accent)] shadow-[0_24px_48px_rgba(0,0,0,0.38)]'
+                      : 'cursor-pointer border-[var(--border-subtle)] shadow-[0_16px_34px_rgba(0,0,0,0.3)]'
+                  }`}
+                >
+                  <div className="aspect-video shrink-0 overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]">
+                    <ProjectPhoto project={project} />
+                  </div>
+                  <div className="flex min-h-0 flex-1 flex-col p-5 sm:p-7">
+                    <p className="mb-2.5 flex gap-2.5 font-mono text-xs uppercase tracking-[0.04em] text-[var(--text-muted)]">
+                      <span>{project.category}</span>
+                      <span className="font-semibold text-[var(--accent)]">
+                        {project.year}
+                      </span>
+                      <span className="ml-auto text-[var(--text-muted)]">
+                        {index + 1} / {total}
+                      </span>
+                    </p>
+                    <h3 className="mb-2.5 font-display text-[26px] font-bold leading-tight text-[var(--text-primary)]">
+                      {project.title}
+                    </h3>
+                    <p className="mb-5 text-[15.5px] text-[var(--text-muted)]">
+                      {project.description}
+                    </p>
+                    <div className="mb-6 flex flex-wrap gap-[7px]">
+                      {project.techStack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-full border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-[11px] py-1.5 font-mono text-xs font-medium text-[var(--text-primary)]"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="mt-auto">
+                      <button
+                        type="button"
+                        tabIndex={isCentre ? undefined : -1}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (isCentre) setActiveProject(project);
+                          else select(index);
+                        }}
+                        className="btn btn-accent btn-sm"
+                      >
+                        View case study
+                      </button>
+                      <p className="mb-0 mt-3 min-h-[36px] text-[12.5px] text-[var(--text-muted)]">
+                        {project.note ?? ''}
+                      </p>
+                    </div>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </div>
+
+          {/* Project name tabs with the 4-second progress line, plus dots. */}
+          <div
+            className="mt-2 flex flex-wrap items-start justify-center gap-x-2 gap-y-1"
+            role="group"
+            aria-label="Choose a project"
+          >
+            {FEATURED_PROJECTS.map((project, index) => {
+              const isActive = index === selectedIndex;
+              return (
+                <button
+                  key={project.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => select(index)}
+                  className={`relative px-3 pb-2.5 pt-2 text-sm font-semibold transition-colors ${
+                    isActive
+                      ? 'text-[var(--text-primary)]'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {project.title}
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-3 bottom-0 h-[2px] rounded-full bg-[var(--border-subtle)]"
+                  />
+                  {isActive && !prefersReducedMotion && (
+                    <span
+                      key={`${virtualIndex}-${cycle}`}
+                      aria-hidden="true"
+                      className="coverflow-progress absolute bottom-0 left-3 h-[2px] rounded-full bg-[var(--accent)]"
+                      style={{
+                        animationPlayState: paused ? 'paused' : 'running',
+                      }}
+                    />
+                  )}
+                  {isActive && prefersReducedMotion && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-3 bottom-0 h-[2px] rounded-full bg-[var(--accent)]"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            className="mt-1 flex items-center justify-center gap-1"
+            role="group"
+            aria-label="Project position"
+          >
+            {FEATURED_PROJECTS.map((project, index) => {
+              const isActive = index === selectedIndex;
+              return (
+                <button
+                  key={project.id}
+                  type="button"
+                  aria-label={`Show project ${index + 1}: ${project.title}`}
+                  aria-current={isActive || undefined}
+                  onClick={() => select(index)}
+                  className="grid h-8 w-8 place-items-center"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`rounded-full transition-all duration-300 ${
+                      isActive
+                        ? 'h-2.5 w-7 bg-[var(--accent)]'
+                        : 'h-2.5 w-2.5 bg-[var(--text-muted)] opacity-50'
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="sr-only" aria-live="polite">
+            Project {selectedIndex + 1} of {total}:{' '}
+            {FEATURED_PROJECTS[selectedIndex].title}
+          </p>
         </div>
       </div>
 
@@ -224,7 +455,7 @@ export function Projects() {
 
             {activeProject.imageWebp && (
               <div className="mb-1 mt-3.5">
-                <ProjectPhoto project={activeProject} dialog />
+                <ProjectPhoto project={activeProject} variant="dialog" />
               </div>
             )}
 
