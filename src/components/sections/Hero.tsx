@@ -15,8 +15,8 @@ export function Hero() {
     <section id="home" className="overflow-hidden pt-24 pb-16 md:pt-36 md:pb-28">
       <div className="wrap">
         <div className="flex flex-col items-center gap-8 md:flex-row md:gap-12">
-          {/* Text first on mobile, portrait after; portrait right on desktop */}
-          <div className="min-w-0 flex-1 text-center md:text-left">
+          {/* Portrait first on mobile under navbar; text left, portrait right on desktop */}
+          <div className="order-2 min-w-0 flex-1 text-center md:order-none md:text-left">
             <p className="mb-3.5 text-sm font-semibold text-[var(--text-muted)]">
               {PORTFOLIO_PROFILE.location}
               <span className="mx-2 text-[var(--accent)]" aria-hidden="true">
@@ -74,7 +74,7 @@ export function Hero() {
 
           {/* Portrait with orbiting tech-icon ring */}
           <div
-            className="tech-orbit-wrap relative order-2 aspect-square shrink-0 md:order-none [--pw:min(68vw,17.5rem)] md:[--pw:min(30rem,92vw)]"
+            className="tech-orbit-wrap relative order-1 aspect-square shrink-0 md:order-none [--pw:min(68vw,17.5rem)] md:[--pw:min(30rem,92vw)]"
             style={{ width: 'var(--pw)' } as CSSProperties}
           >
             <div
