@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { revealUp, revealViewport } from '../../lib/motionVariants';
 import {
-  FEATURED_PROJECTS,
-  PORTFOLIO_PROFILE,
+  assetUrl,
+  type PortfolioContent,
   type ProjectItem,
-} from '../../data/portfolio';
+} from '../../lib/content';
 
 const AUTO_ROTATE_MS = 4000;
 const SWIPE_THRESHOLD_PX = 48;
@@ -17,11 +17,12 @@ function ProjectPhoto({
   project: ProjectItem;
   variant?: 'card' | 'dialog';
 }) {
-  if (!project.imageWebp || !project.imageJpg) {
+  const hasImage = Boolean(project.image || project.imageWebp || project.imageJpg);
+  if (!hasImage) {
     return (
       <div className="flex h-full flex-col bg-[var(--bg-surface-elevated)] p-[18px]">
         <span className="self-start rounded-full border border-white/20 bg-black/50 px-[9px] py-[5px] font-mono text-[10.5px] uppercase tracking-wide text-[#ffd9d5]">
-          Concept visual — terminal
+          {project.category} — concept visual
         </span>
         <div className="mt-auto rounded-[10px] border border-white/[0.14] bg-[#101410] p-3.5 text-[#d9e8d2] shadow-[0_14px_30px_rgba(0,0,0,0.3)]">
           <div className="mb-2.5 flex gap-1.5" aria-hidden="true">
@@ -29,14 +30,12 @@ function ProjectPhoto({
             <span className="h-2 w-2 rounded-full bg-[#d8d2c6]" />
             <span className="h-2 w-2 rounded-full bg-[#d8d2c6]" />
           </div>
-          <p className="font-mono text-[13px]">$ ./easypaisa-simulator</p>
+          <p className="font-mono text-[13px]">$ ./{project.id}</p>
           <p className="mt-1 font-mono text-[11.5px] leading-relaxed text-[#8fa387]">
-            1 · Check balance&nbsp;&nbsp;2 · Transfer&nbsp;&nbsp;3 · History
-            <br />
-            Account verified. Choose an option…
+{project.description}
           </p>
           <div className="mt-3 flex gap-1.5">
-            {['C++', 'OOP', 'CLI'].map((chip) => (
+            {project.techStack.slice(0, 3).map((chip) => (
               <span
                 key={chip}
                 className="rounded-full border border-[rgba(255,59,47,0.35)] bg-[var(--accent-soft)] px-2 py-1 text-[10.5px] font-bold text-[var(--accent)]"
@@ -50,11 +49,32 @@ function ProjectPhoto({
     );
   }
 
+  if (!project.imageWebp && !project.imageJpg && project.image) {
+    return (
+      <img
+        src={assetUrl(project.image)}
+        alt={project.imageAlt ?? `${project.title} showcase`}
+        width={project.imageWidth}
+        height={project.imageHeight}
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        className={
+          variant === 'dialog'
+            ? 'h-auto max-h-[62vh] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] object-contain'
+            : `h-full w-full select-none object-cover ${project.imagePositionTop ? 'object-top' : 'object-center'}`
+        }
+      />
+    );
+  }
+
   return (
     <picture>
-      <source type="image/webp" srcSet={project.imageWebp} />
+      {project.imageWebp && (
+        <source type="image/webp" srcSet={assetUrl(project.imageWebp)} />
+      )}
       <img
-        src={project.imageJpg}
+        src={assetUrl(project.imageJpg ?? project.image)}
         alt={project.imageAlt ?? `${project.title} showcase`}
         width={project.imageWidth}
         height={project.imageHeight}
@@ -71,7 +91,13 @@ function ProjectPhoto({
   );
 }
 
-export function Projects() {
+interface ProjectsProps {
+  content: PortfolioContent;
+}
+
+export function Projects({ content }: ProjectsProps) {
+  const projects = content.projects;
+  const profile = content.profile;
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
 
   // virtualIndex keeps increasing/decreasing past the ends instead of
@@ -95,10 +121,11 @@ export function Projects() {
   const lastCycleRef = useRef(0);
   const prefersReducedMotion = useReducedMotion();
 
-  const total = FEATURED_PROJECTS.length;
+  const total = projects.length;
   const selectedIndex = ((virtualIndex % total) + total) % total;
   const paused = Boolean(
-    prefersReducedMotion ||
+    total <= 1 ||
+      prefersReducedMotion ||
       isCentreHovered ||
       isCentreFocused ||
       isHidden ||
@@ -168,7 +195,8 @@ export function Projects() {
   // same direction, a new invisible copy enters at the far slot, and the
   // old far copy leaves — offsets can never drift, so the centre and both
   // side cards are always present and the stage can never go blank.
-  const slots = [-2, -1, 0, 1, 2];
+  const slots =
+    total <= 1 ? [0] : total <= 3 ? [-1, 0, 1] : [-2, -1, 0, 1, 2];
 
   const endDrag = (clientX: number | null) => {
     if (dragStartX.current === null) return;
@@ -198,10 +226,11 @@ export function Projects() {
           <p className="eyebrow">Selected Work</p>
           <h2>Featured Projects</h2>
           <p>
-            Four real projects, described honestly. The cards rotate by
-            themselves every few seconds — tap a side card, swipe, or choose a
-            project name below to explore it, and open each case study for the
-            problem, what I built, and how it’s put together.
+{projects.length} real {projects.length === 1 ? 'project' : 'projects'},
+            described honestly. The cards rotate by themselves every few
+            seconds — tap a side card, swipe, or choose a project name below
+            to explore it, and open each case study for the problem, what I
+            built, and how it’s put together.
           </p>
         </motion.div>
 
@@ -237,13 +266,13 @@ export function Projects() {
             onPointerLeave={(e) => {
               if (dragStartX.current !== null) endDrag(e.clientX);
             }}
-            className="coverflow-stage relative mx-auto h-[610px] max-w-6xl cursor-grab touch-pan-y select-none active:cursor-grabbing sm:h-[650px]"
+            className="coverflow-stage relative mx-auto h-[500px] max-w-6xl cursor-grab touch-pan-y select-none active:cursor-grabbing sm:h-[524px]"
           >
             {slots.map((offset) => {
               const virtualPosition = virtualIndex + offset;
               const index =
                 ((virtualPosition % total) + total) % total;
-              const project = FEATURED_PROJECTS[index];
+              const project = projects[index];
               const distance = Math.abs(offset);
               const isCentre = offset === 0;
               return (
@@ -307,18 +336,18 @@ export function Projects() {
                     if (Date.now() - lastDragEndedAt.current < 250) return;
                     go(offset);
                   }}
-                  className={`absolute left-1/2 top-0 flex h-[585px] w-[min(340px,72vw)] flex-col overflow-hidden rounded-2xl border bg-[var(--bg-surface)] sm:h-[625px] sm:w-[min(34rem,86vw)] ${
+                  className={`absolute left-1/2 top-0 flex h-[478px] w-[min(320px,72vw)] flex-col overflow-hidden rounded-2xl border bg-[var(--bg-surface)] sm:h-[500px] sm:w-[min(27rem,86vw)] ${
                     isCentre
                       ? 'border-[var(--accent)] shadow-[0_24px_48px_rgba(0,0,0,0.38)]'
                       : 'cursor-pointer border-[var(--border-subtle)] shadow-[0_16px_34px_rgba(0,0,0,0.3)]'
                   }`}
                 >
-                  <div className="aspect-video shrink-0 overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]">
+                  <div className="h-[150px] shrink-0 overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] sm:h-[168px]">
                     <ProjectPhoto project={project} />
                   </div>
-                  <div className="flex min-h-0 flex-1 flex-col p-4 sm:p-7">
+                  <div className="flex min-h-0 flex-1 flex-col p-4 sm:p-6">
                     <p className="mb-2.5 flex gap-2.5 font-mono text-xs uppercase tracking-[0.04em] text-[var(--text-muted)]">
-                      <span>{project.category}</span>
+                      <span className="truncate">{project.category}</span>
                       <span className="font-semibold text-[var(--accent)]">
                         {project.year}
                       </span>
@@ -326,14 +355,14 @@ export function Projects() {
                         {index + 1} / {total}
                       </span>
                     </p>
-                    <h3 className="mb-2.5 font-display text-[22px] font-bold leading-tight text-[var(--text-primary)] sm:text-[26px]">
+                    <h3 className="mb-2 line-clamp-2 min-h-[52px] font-display text-[21px] font-bold leading-tight text-[var(--text-primary)] sm:min-h-[56px] sm:text-[24px]">
                       {project.title}
                     </h3>
-                    <p className="mb-4 text-sm leading-relaxed text-[var(--text-muted)] sm:mb-5 sm:text-[15.5px]">
+                    <p className="mb-3 line-clamp-3 min-h-[63px] text-sm leading-relaxed text-[var(--text-muted)] sm:mb-4 sm:min-h-[70px] sm:text-[15px]">
                       {project.description}
                     </p>
-                    <div className="mb-6 flex flex-wrap gap-[7px]">
-                      {project.techStack.map((tech) => (
+                    <div className="mb-4 flex max-h-[64px] flex-wrap gap-[7px] overflow-hidden">
+                      {project.techStack.slice(0, 4).map((tech) => (
                         <span
                           key={tech}
                           className="rounded-full border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-[11px] py-1.5 font-mono text-xs font-medium text-[var(--text-primary)]"
@@ -341,6 +370,11 @@ export function Projects() {
                           {tech}
                         </span>
                       ))}
+                      {project.techStack.length > 4 && (
+                        <span className="rounded-full border border-[var(--border-subtle)] px-[11px] py-1.5 font-mono text-xs font-medium text-[var(--text-muted)]">
+                          +{project.techStack.length - 4}
+                        </span>
+                      )}
                     </div>
                     <div className="mt-auto">
                       <button
@@ -355,7 +389,7 @@ export function Projects() {
                       >
                         View case study
                       </button>
-                      <p className="mb-0 mt-3 min-h-[36px] text-[12.5px] text-[var(--text-muted)]">
+                      <p className="mb-0 mt-2 line-clamp-2 min-h-[32px] text-[12.5px] leading-snug text-[var(--text-muted)]">
                         {project.note ?? ''}
                       </p>
                     </div>
@@ -371,7 +405,7 @@ export function Projects() {
             role="group"
             aria-label="Choose a project"
           >
-            {FEATURED_PROJECTS.map((project, index) => {
+            {projects.map((project, index) => {
               const isActive = index === selectedIndex;
               return (
                 <button
@@ -416,7 +450,7 @@ export function Projects() {
             role="group"
             aria-label="Project position"
           >
-            {FEATURED_PROJECTS.map((project, index) => {
+            {projects.map((project, index) => {
               const isActive = index === selectedIndex;
               return (
                 <button
@@ -442,7 +476,7 @@ export function Projects() {
 
           <p className="sr-only" aria-live="polite">
             Project {selectedIndex + 1} of {total}:{' '}
-            {FEATURED_PROJECTS[selectedIndex].title}
+            {projects[selectedIndex].title}
           </p>
         </div>
       </div>
@@ -476,10 +510,16 @@ export function Projects() {
               {activeProject.caseStudyTitle}
             </h3>
 
-            {activeProject.imageWebp && (
+            {(activeProject.image || activeProject.imageWebp || activeProject.imageJpg) && (
               <div className="mb-1 mt-3.5">
                 <ProjectPhoto project={activeProject} variant="dialog" />
               </div>
+            )}
+
+            {activeProject.caseStudySummary && (
+              <p className="mt-4 text-[15px] leading-relaxed text-[var(--text-muted)]">
+                {activeProject.caseStudySummary}
+              </p>
             )}
 
             {activeProject.caseStudySections.map((section) => (
@@ -522,15 +562,40 @@ export function Projects() {
               </div>
             ))}
 
-            {activeProject.caseStudyGithubLink && (
+            {(activeProject.liveUrl || activeProject.githubUrl) && (
+              <p className="mt-5 flex flex-wrap gap-4">
+                {activeProject.liveUrl && (
+                  <a
+                    href={activeProject.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-[var(--accent)] hover:underline"
+                  >
+                    Live project
+                  </a>
+                )}
+                {activeProject.githubUrl && (
+                  <a
+                    href={activeProject.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-[var(--accent)] hover:underline"
+                  >
+                    Project code on GitHub
+                  </a>
+                )}
+              </p>
+            )}
+
+            {activeProject.caseStudyGithubLink && !activeProject.githubUrl && (
               <p className="mt-5">
                 <a
-                  href={PORTFOLIO_PROFILE.githubUrl}
+                  href={profile.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-bold text-[var(--accent)] hover:underline"
                 >
-                  github.com/huzaifa0135
+                  {profile.githubUrl.replace(/^https?:\/\//, '')}
                 </a>
               </p>
             )}

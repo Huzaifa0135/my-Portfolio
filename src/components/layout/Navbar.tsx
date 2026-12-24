@@ -1,14 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
-import { NAV_LINKS, PORTFOLIO_PROFILE } from '../../data/portfolio';
+import { Menu, Moon, ShieldCheck, Sun, X } from 'lucide-react';
+import { NAV_LINKS } from '../../data/portfolio';
+import type { ProfileContent } from '../../lib/content';
 
 interface NavbarProps {
   theme: 'dark' | 'light';
+  profile: ProfileContent;
   onToggleTheme: () => void;
   onRequestCV: () => void;
+  onAdmin: () => void;
 }
 
-export function Navbar({ theme, onToggleTheme, onRequestCV }: NavbarProps) {
+export function Navbar({
+  theme,
+  profile,
+  onToggleTheme,
+  onRequestCV,
+  onAdmin,
+}: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const ticking = useRef(false);
@@ -44,8 +53,8 @@ export function Navbar({ theme, onToggleTheme, onRequestCV }: NavbarProps) {
       <div className="nav-shell">
         <div className="nav-bar">
           <a href="#home" className="brand">
-            {PORTFOLIO_PROFILE.brandFirst}
-            <span className="accent">{PORTFOLIO_PROFILE.brandSecond}</span>
+            {profile.brandFirst}
+            <span className="accent">{profile.brandSecond}</span>
           </a>
 
           <nav
@@ -62,6 +71,16 @@ export function Navbar({ theme, onToggleTheme, onRequestCV }: NavbarProps) {
                 {link.label}
               </a>
             ))}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onAdmin();
+              }}
+              className="nav-admin-mobile"
+            >
+              Admin
+            </button>
           </nav>
 
           <div className="nav-actions">
@@ -80,6 +99,15 @@ export function Navbar({ theme, onToggleTheme, onRequestCV }: NavbarProps) {
               ) : (
                 <Moon className="h-[18px] w-[18px]" aria-hidden="true" />
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={onAdmin}
+              className="btn btn-outline btn-sm nav-admin"
+            >
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              Admin
             </button>
 
             <button

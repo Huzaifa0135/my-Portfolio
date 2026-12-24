@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import type { SkillItem } from '../../lib/content';
 
 interface TechBadge {
   label: string;
@@ -164,18 +165,36 @@ const TECH_BADGES: TechBadge[] = [
   },
 ];
 
+function badgeForSkill(skill: SkillItem): TechBadge {
+  const known = TECH_BADGES.find(
+    (badge) => badge.label.toLowerCase() === skill.name.toLowerCase(),
+  );
+  if (known) return known;
+  return {
+    label: skill.name,
+    icon: textIcon(
+      skill.short || skill.name.slice(0, 2),
+      skill.color || '#FF3B2F',
+      skill.short.length > 2 ? 12 : 16,
+    ),
+  };
+}
+
 /**
  * Ring of technology badges orbiting the hero portrait, as in the tested
  * version: dashed ring, 55s spin, badges counter-rotate to stay upright,
- * hover/focus pauses, reduced-motion stops it.
+ * hover/focus pauses, reduced-motion stops it. Skills come from managed
+ * portfolio content; known technologies keep their approved icons.
  */
-export function TechOrbit() {
+export function TechOrbit({ skills }: { skills: SkillItem[] }) {
+  const badges = skills.slice(0, 12).map(badgeForSkill);
+  const angleStep = badges.length ? 360 / badges.length : 36;
   return (
     <>
       <div className="orbit-ring" aria-hidden="true" />
       <div className="tech-orbit" aria-hidden="true">
-        {TECH_BADGES.map((badge, index) => {
-          const angle = index * 36;
+        {badges.map((badge, index) => {
+          const angle = index * angleStep;
           return (
             <span
               key={badge.label}
@@ -200,8 +219,7 @@ export function TechOrbit() {
         })}
       </div>
       <span className="sr-only">
-        Technologies: React, Next.js, MongoDB, JavaScript, HTML5, CSS3,
-        Node.js, Express, Tailwind CSS, TypeScript
+        Technologies: {skills.map((skill) => skill.name).join(', ')}
       </span>
     </>
   );
