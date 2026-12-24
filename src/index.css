@@ -410,7 +410,7 @@ header.is-scrolled .nav-bar {
    --coverflow-offset per step (side cards peek in on mobile, sit beside
    the centre card on desktop). Progress line matches the 4s auto-rotate. */
 .coverflow-stage {
-  --coverflow-offset: clamp(205px, 57vw, 375px);
+  --coverflow-offset: clamp(190px, 42vw, 320px);
   perspective: 1400px;
 }
 @media (max-width: 639px) {
@@ -430,6 +430,10 @@ header.is-scrolled .nav-bar {
 
 /* Native dialogs, as in the tested version */
 dialog.portfolio-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-primary);
@@ -443,6 +447,10 @@ dialog.portfolio-dialog::backdrop {
   background: rgba(0, 0, 0, 0.65);
 }
 dialog.cv-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
   width: min(920px, calc(100% - 20px));
   max-height: 94dvh;
   background: var(--bg-primary);
@@ -507,4 +515,117 @@ dialog.cv-dialog::backdrop {
     size: A4;
     margin: 11mm 12mm;
   }
+}
+
+
+/* Admin entry + panel (same palette/type as the public portfolio) */
+.nav-admin-mobile {
+  display: none;
+}
+@media (max-width: 1120px) {
+  .nav-admin {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .nav-links.open .nav-admin-mobile {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 13px 12px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+}
+
+dialog.admin-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  width: min(1120px, calc(100% - 24px));
+  max-height: 94dvh;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 0;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
+}
+dialog.admin-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(3px);
+}
+.admin-input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  padding: 10px 12px;
+  font-size: 14.5px;
+}
+.admin-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+textarea.admin-input {
+  min-height: 96px;
+  resize: vertical;
+}
+.admin-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.admin-tab {
+  min-height: 42px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+.admin-tab:hover,
+.admin-tab[aria-selected='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.admin-card {
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  background: var(--bg-surface);
+  padding: 18px;
+}
+.admin-small-btn {
+  min-height: 38px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  padding: 6px 11px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.admin-small-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.admin-small-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }

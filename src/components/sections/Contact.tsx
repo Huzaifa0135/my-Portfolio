@@ -2,10 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Github, Mail, MapPin, MessageCircle } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { revealLeft, revealRight, revealViewport } from '../../lib/motionVariants';
-import {
-  CONTACT_PROJECT_TYPES,
-  PORTFOLIO_PROFILE,
-} from '../../data/portfolio';
+import type { PortfolioContent } from '../../lib/content';
 
 export interface ContactPrefill {
   projectType: string;
@@ -14,6 +11,7 @@ export interface ContactPrefill {
 }
 
 interface ContactProps {
+  content: PortfolioContent;
   prefill?: ContactPrefill | null;
 }
 
@@ -26,11 +24,13 @@ interface FieldErrors {
 const inputClass =
   'w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-4 py-3 text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none aria-[invalid=true]:border-[var(--accent)]';
 
-export function Contact({ prefill = null }: ContactProps) {
+export function Contact({ content, prefill = null }: ContactProps) {
+  const profile = content.profile;
+  const contactProjectTypes = content.contactProjectTypes;
   const prefersReducedMotion = useReducedMotion();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [projectType, setProjectType] = useState(CONTACT_PROJECT_TYPES[0]);
+  const [projectType, setProjectType] = useState(contactProjectTypes[0]);
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState('');
@@ -42,6 +42,12 @@ export function Contact({ prefill = null }: ContactProps) {
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (!contactProjectTypes.includes(projectType)) {
+      setProjectType(contactProjectTypes[0] ?? 'Something else');
+    }
+  }, [contactProjectTypes, projectType]);
 
   useEffect(() => {
     if (!prefill) return;
@@ -69,7 +75,7 @@ export function Contact({ prefill = null }: ContactProps) {
         `Project type: ${projectType}`,
       ].join('\n')
     );
-    return `mailto:${PORTFOLIO_PROFILE.email}?subject=${subject}&body=${body}`;
+    return `mailto:${profile.email}?subject=${subject}&body=${body}`;
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -103,7 +109,7 @@ export function Contact({ prefill = null }: ContactProps) {
 
     try {
       const response = await fetch(
-        `https://formsubmit.co/ajax/${PORTFOLIO_PROFILE.email}`,
+        `https://formsubmit.co/ajax/${profile.email}`,
         {
           method: 'POST',
           headers: {
@@ -158,7 +164,7 @@ export function Contact({ prefill = null }: ContactProps) {
   const handleSendAnother = () => {
     setName('');
     setEmail('');
-    setProjectType(CONTACT_PROJECT_TYPES[0]);
+    setProjectType(contactProjectTypes[0]);
     setMessage('');
     setErrors({});
     setStatus('');
@@ -182,7 +188,7 @@ export function Contact({ prefill = null }: ContactProps) {
             </div>
             <p className="mb-7 text-[16.5px] text-[var(--text-muted)]">
               Tell me about your project or role. I read every message myself
-              and reply from Bhakkar, Pakistan (Asia/Karachi, UTC+5).
+              and reply from {profile.location} (Asia/Karachi, UTC+5).
             </p>
 
             <div className="mb-[18px] flex items-center gap-4">
@@ -194,10 +200,10 @@ export function Contact({ prefill = null }: ContactProps) {
                   Email
                 </strong>
                 <a
-                  href={`mailto:${PORTFOLIO_PROFILE.email}`}
+                  href={`mailto:${profile.email}`}
                   className="break-all text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
                 >
-                  {PORTFOLIO_PROFILE.email}
+                  {profile.email}
                 </a>
               </div>
             </div>
@@ -211,14 +217,14 @@ export function Contact({ prefill = null }: ContactProps) {
                   Location
                 </strong>
                 <span className="text-sm text-[var(--text-muted)]">
-                  Bhakkar, Pakistan · Remote
+                  {profile.location} · Remote
                 </span>
               </div>
             </div>
 
             <div className="mt-[26px] flex flex-wrap gap-3">
               <a
-                href={PORTFOLIO_PROFILE.githubUrl}
+                href={profile.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-accent"
@@ -227,13 +233,13 @@ export function Contact({ prefill = null }: ContactProps) {
                 GitHub Profile
               </a>
               <a
-                href={PORTFOLIO_PROFILE.whatsappUrl}
+                href={profile.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-outline"
               >
                 <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" />
-                WhatsApp — +92 334 1365005
+                WhatsApp — {profile.phone}
               </a>
             </div>
           </motion.div>
@@ -341,7 +347,7 @@ export function Contact({ prefill = null }: ContactProps) {
                   onChange={(e) => setProjectType(e.target.value)}
                   className={inputClass}
                 >
-                  {CONTACT_PROJECT_TYPES.map((type) => (
+                  {contactProjectTypes.map((type) => (
                     <option key={type} value={type}>
                       {type}
                     </option>
@@ -390,7 +396,7 @@ export function Contact({ prefill = null }: ContactProps) {
               </button>
 
               <p className="mb-0 mt-3.5 text-[13px] text-[var(--text-muted)]">
-                Your message goes straight to {PORTFOLIO_PROFILE.email}. I
+                Your message goes straight to {profile.email}. I
                 read every message myself and reply as soon as I can.
               </p>
 

@@ -8,7 +8,7 @@ import {
   Wrench,
   Zap,
 } from 'lucide-react';
-import { SERVICES_LIST, type ServiceItem } from '../../data/portfolio';
+import type { ServiceItem } from '../../lib/content';
 import { EASE_SERVICES, revealUp, revealViewport } from '../../lib/motionVariants';
 import type { ContactPrefill } from './Contact';
 
@@ -36,17 +36,23 @@ function serviceCardVariants(
   if (reducedMotion) {
     return { hidden: { opacity: 1 }, visible: { opacity: 1 } };
   }
-  let hidden: { opacity: number; x?: number; y?: number };
+  let hidden: {
+    opacity: number;
+    x?: number;
+    y?: number;
+    scale: number;
+    filter: string;
+  };
   if (isDesktop) {
     const column = index % 3;
     hidden =
       column === 0
-        ? { opacity: 0, x: -64 }
+        ? { opacity: 0, x: -64, scale: 0.96, filter: 'blur(6px)' }
         : column === 2
-          ? { opacity: 0, x: 64 }
-          : { opacity: 0, y: 36 };
+          ? { opacity: 0, x: 64, scale: 0.96, filter: 'blur(6px)' }
+          : { opacity: 0, y: 36, scale: 0.96, filter: 'blur(6px)' };
   } else {
-    hidden = index % 2 === 0 ? { opacity: 0, x: -64 } : { opacity: 0, x: 64 };
+    hidden = index % 2 === 0 ? { opacity: 0, x: -64, scale: 0.96, filter: 'blur(6px)' } : { opacity: 0, x: 64, scale: 0.96, filter: 'blur(6px)' };
   }
   return {
     hidden,
@@ -54,6 +60,8 @@ function serviceCardVariants(
       opacity: 1,
       x: 0,
       y: 0,
+      scale: 1,
+      filter: 'blur(0px)',
       transition: {
         duration: 0.85,
         ease: EASE_SERVICES,
@@ -64,10 +72,14 @@ function serviceCardVariants(
 }
 
 interface ServicesProps {
+  services: ServiceItem[];
   onSelectServiceForContact: (prefill: ContactPrefill) => void;
 }
 
-export function Services({ onSelectServiceForContact }: ServicesProps) {
+export function Services({
+  services,
+  onSelectServiceForContact,
+}: ServicesProps) {
   const [activeService, setActiveService] = useState<ServiceItem | null>(null);
   const [isDesktop, setIsDesktop] = useState(
     () =>
@@ -119,7 +131,7 @@ export function Services({ onSelectServiceForContact }: ServicesProps) {
         </motion.div>
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {SERVICES_LIST.map((service, index) => {
+          {services.map((service, index) => {
             const IconComponent = SERVICE_ICONS[service.iconName];
             return (
               <motion.article
@@ -132,11 +144,37 @@ export function Services({ onSelectServiceForContact }: ServicesProps) {
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: false, amount: 0.08, margin: '0px 0px -6% 0px' }}
-                className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1.5 hover:border-[var(--accent)] hover:shadow-[0_18px_36px_rgba(0,0,0,0.28)]"
+                whileHover={
+                  prefersReducedMotion ? undefined : { y: -6 }
+                }
+                className="group relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 transition-[border-color,box-shadow] duration-300 hover:border-[var(--accent)] hover:shadow-[0_20px_42px_rgba(255,59,47,0.16),0_18px_36px_rgba(0,0,0,0.28)]"
               >
-                <div className="mb-5 grid h-12 w-12 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] transition-all duration-300 group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-[var(--accent)] group-hover:text-white">
-                  <IconComponent className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
-                </div>
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-[var(--accent)] transition-transform duration-500 ease-out group-hover:scale-x-100"
+                />
+                <motion.div
+                  variants={{
+                    hidden: prefersReducedMotion
+                      ? { opacity: 1, scale: 1, rotate: 0 }
+                      : { opacity: 0, scale: 0.55, rotate: -14 },
+                    visible: {
+                      opacity: 1,
+                      scale: 1,
+                      rotate: 0,
+                      transition: {
+                        duration: 0.55,
+                        ease: EASE_SERVICES,
+                        delay: index * 0.09 + 0.18,
+                      },
+                    },
+                  }}
+                  className="mb-5 grid h-12 w-12 place-items-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] transition-[background-color,color,box-shadow] duration-300 group-hover:bg-[var(--accent)] group-hover:text-white group-hover:shadow-[0_10px_24px_var(--accent-glow)]"
+                >
+                  <span className="grid place-items-center transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
+                    <IconComponent className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
+                  </span>
+                </motion.div>
                 <h3 className="mb-2 font-display text-[19px] font-bold text-[var(--text-primary)]">
                   {service.title}
                 </h3>
@@ -188,7 +226,7 @@ export function Services({ onSelectServiceForContact }: ServicesProps) {
               What’s included
             </h4>
             <ul className="my-1.5 grid list-none gap-2 p-0">
-              {activeService.included.map((item) => (
+              {activeService.included.filter(Boolean).map((item) => (
                 <li
                   key={item}
                   className="relative pl-[26px] text-[15px] text-[var(--text-primary)] before:absolute before:left-0 before:font-extrabold before:text-[var(--accent)] before:content-['✓']"

@@ -7,6 +7,14 @@ import { Services } from './components/sections/Services';
 import { Projects } from './components/sections/Projects';
 import { Contact, type ContactPrefill } from './components/sections/Contact';
 import { CvPage } from './components/ui/CvPage';
+import { AdminPanel } from './components/admin/AdminPanel';
+import {
+  clearDraft,
+  DEFAULT_CONTENT,
+  loadInitialContent,
+  saveDraft,
+  type PortfolioContent,
+} from './lib/content';
 
 type ThemeMode = 'dark' | 'light';
 
@@ -17,6 +25,10 @@ export default function App() {
     null
   );
   const [cvOpen, setCvOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [content, setContent] = useState<PortfolioContent>(() =>
+    loadInitialContent(),
+  );
 
   useEffect(() => {
     const root = document.documentElement;
@@ -39,6 +51,16 @@ export default function App() {
     }
   };
 
+  const handleContentChange = (next: PortfolioContent) => {
+    setContent(next);
+    saveDraft(next);
+  };
+
+  const handleResetContent = () => {
+    clearDraft();
+    setContent(structuredClone(DEFAULT_CONTENT));
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)]">
       <a href="#main" className="skip-link">
@@ -46,21 +68,37 @@ export default function App() {
       </a>
       <Navbar
         theme={theme}
+        profile={content.profile}
         onToggleTheme={handleToggleTheme}
         onRequestCV={() => setCvOpen(true)}
+        onAdmin={() => setAdminOpen(true)}
       />
 
       <main id="main" className="flex-1">
-        <Hero />
-        <About onRequestCV={() => setCvOpen(true)} />
-        <Services onSelectServiceForContact={handleSelectServiceForContact} />
-        <Projects />
-        <Contact prefill={contactPrefill} />
+        <Hero profile={content.profile} skills={content.skills} />
+        <About content={content} onRequestCV={() => setCvOpen(true)} />
+        <Services
+          services={content.services}
+          onSelectServiceForContact={handleSelectServiceForContact}
+        />
+        <Projects content={content} />
+        <Contact content={content} prefill={contactPrefill} />
       </main>
 
-      <Footer />
+      <Footer profile={content.profile} onAdmin={() => setAdminOpen(true)} />
 
-      <CvPage open={cvOpen} onClose={() => setCvOpen(false)} />
+      <CvPage
+        open={cvOpen}
+        content={content}
+        onClose={() => setCvOpen(false)}
+      />
+      <AdminPanel
+        open={adminOpen}
+        content={content}
+        onChange={handleContentChange}
+        onReset={handleResetContent}
+        onClose={() => setAdminOpen(false)}
+      />
     </div>
   );
 }

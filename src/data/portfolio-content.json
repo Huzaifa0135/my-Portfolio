@@ -1,0 +1,386 @@
+{
+    "contactProjectTypes": [
+        "Full-stack web application",
+        "Frontend / React build",
+        "Backend / API development",
+        "Website for a business or institution",
+        "Bug fixing / performance",
+        "Job opportunity / role",
+        "Something else"
+    ],
+    "profile": {
+        "aboutDetail": "My recent work includes an institutional web portal for the Govt. College of Technology Bhakkar and a real-estate platform with property search, listings, and a JWT-authenticated REST API. I also build in C++ \u2014 including an OOP-based console banking simulator \u2014 which keeps my fundamentals sharp. If you have a website or web app to build, I\u2019d like to hear about it.",
+        "aboutLead": "I\u2019m Muhammad Huzaifa, a MERN stack developer based in Bhakkar, Pakistan. I build complete web applications \u2014 the interface people see, and the APIs and data layer underneath it.",
+        "availability": "Available for projects & roles",
+        "brandFirst": "Huzaifa",
+        "brandSecond": "Dev",
+        "cvPdfPath": "assets/Muhammad-Huzaifa-CV.pdf",
+        "email": "huzaifaofficial135@gmail.com",
+        "focus": "MERN Stack Development",
+        "fullName": "Muhammad Huzaifa",
+        "githubUrl": "https://github.com/huzaifa0135",
+        "heroLead": "I build fast, responsive web applications with React on the front end and Node.js, Express & MongoDB behind them \u2014 from institutional portals to property platforms \u2014 with clean UI, secure APIs, and code that\u2019s easy to maintain.",
+        "location": "Bhakkar, Pakistan",
+        "phone": "+92 334 1365005",
+        "portfolioUrl": "https://huzaifa0135.github.io/my-Portfolio/",
+        "portraitJpg": "assets/profile.jpg",
+        "portraitJpgSmall": "assets/profile-480.jpg",
+        "portraitWebp": "assets/profile.webp",
+        "portraitWebpSmall": "assets/profile-480.webp",
+        "roles": [
+            "MERN Stack Developer",
+            "Full Stack Developer"
+        ],
+        "whatsappUrl": "https://wa.me/923341365005"
+    },
+    "projects": [
+        {
+            "caseStudyGithubLink": true,
+            "caseStudyMeta": "Institutional Portal \u00b7 2026",
+            "caseStudySections": [
+                {
+                    "heading": "The problem",
+                    "paragraphs": [
+                        "Govt. College of Technology Bhakkar needed a single, trustworthy place online for programs, admissions, and college information \u2014 accessible to students and families who mostly arrive on mobile phones."
+                    ]
+                },
+                {
+                    "checkBullets": [
+                        "Academic program catalog organised by department",
+                        "Admissions inquiry forms for prospective students",
+                        "Faculty directory and a campus news area",
+                        "Mobile-first, responsive layout throughout"
+                    ],
+                    "heading": "What I built"
+                },
+                {
+                    "heading": "How it\u2019s built",
+                    "paragraphs": [
+                        "React with Tailwind CSS, bundled with Vite for fast loads. The interface is component-based so departments, programs, and news items can be updated consistently. The photo on the project card shows the GCT Bhakkar campus building itself."
+                    ]
+                },
+                {
+                    "heading": "Status",
+                    "paragraphs": [
+                        "Repository and live links will be added here once published. In the meantime, you can see my other work on GitHub."
+                    ]
+                }
+            ],
+            "caseStudySummary": "",
+            "caseStudyTitle": "GCT Website \u2014 Case study",
+            "category": "Institutional Portal",
+            "description": "A public-facing portal for Govt. College of Technology Bhakkar \u2014 one clear place for programs, admissions, and college news, instead of scattered notices and word of mouth.",
+            "githubUrl": "",
+            "id": "gct-website",
+            "imageAlt": "Govt. College of Technology Bhakkar campus building \u2014 the college the GCT Website portal was built for",
+            "imageHeight": 550,
+            "imageJpg": "assets/projects/gct-website.jpg",
+            "imageWebp": "assets/projects/gct-website.webp",
+            "imageWidth": 880,
+            "liveUrl": "",
+            "techStack": [
+                "React",
+                "Tailwind CSS",
+                "Vite"
+            ],
+            "title": "GCT Website",
+            "year": "2026"
+        },
+        {
+            "caseStudyMeta": "Real Estate Platform \u00b7 2026",
+            "caseStudySections": [
+                {
+                    "heading": "The problem",
+                    "paragraphs": [
+                        "Property hunting is usually scattered across chats and classifieds. EasyProperty brings listings into one searchable platform, with an authenticated backend so listing management isn\u2019t open to everyone."
+                    ]
+                },
+                {
+                    "checkBullets": [
+                        "Property search with filters",
+                        "Listing browsing and detail views",
+                        "RESTful API backend in Node.js",
+                        "JWT authentication for protected actions",
+                        "MongoDB data layer for listings and users"
+                    ],
+                    "heading": "What I built"
+                },
+                {
+                    "heading": "How it\u2019s built",
+                    "paragraphs": [
+                        "React frontend talking to an Express REST API, with MongoDB for storage and JWT-based auth. The image above is the PropertyTrust AI UI/UX design board created for this platform \u2014 it maps out the home, search, property details, dashboard, and verification screens the portal is built from."
+                    ]
+                },
+                {
+                    "heading": "Status",
+                    "paragraphs": [
+                        "Repository and live links will be added here once published."
+                    ]
+                }
+            ],
+            "caseStudySummary": "",
+            "caseStudyTitle": "EasyProperty Web Portal \u2014 Case study",
+            "category": "Real Estate Platform",
+            "description": "A full-stack real-estate platform: browse and filter property listings on a React frontend, backed by a Node.js API with JWT-authenticated access.",
+            "githubUrl": "",
+            "id": "easyproperty-web-portal",
+            "imageAlt": "PropertyTrust AI real-estate platform UI/UX showcase board",
+            "imageHeight": 587,
+            "imageJpg": "assets/projects/easyproperty-propertytrust.jpg",
+            "imagePositionTop": true,
+            "imageWebp": "assets/projects/easyproperty-propertytrust.webp",
+            "imageWidth": 880,
+            "liveUrl": "",
+            "note": "Image: the PropertyTrust AI UI/UX design board created for this platform.",
+            "techStack": [
+                "React",
+                "Node.js",
+                "MongoDB"
+            ],
+            "title": "EasyProperty Web Portal",
+            "year": "2026"
+        },
+        {
+            "caseStudyGithubLink": true,
+            "caseStudyMeta": "Personal Portfolio \u00b7 2026",
+            "caseStudySections": [
+                {
+                    "heading": "What it is",
+                    "paragraphs": [
+                        "This site \u2014 my own portfolio. It presents my services, featured projects, and contact details in one fast page, and it\u2019s the same design and codebase you\u2019re browsing right now."
+                    ]
+                },
+                {
+                    "checkBullets": [
+                        "Single-page layout: hero, about, services, projects, and contact",
+                        "Dark and light themes with a persistent colour system",
+                        "Animated project coverflow and scroll-in service cards",
+                        "Contact form that delivers messages to my Gmail inbox",
+                        "Fully responsive, mobile-first layout"
+                    ],
+                    "heading": "What I built"
+                },
+                {
+                    "heading": "How it\u2019s built",
+                    "paragraphs": [
+                        "React with TypeScript and Tailwind CSS, bundled with Vite. Images are served as WebP with JPEG fallbacks and lazy loading so the page stays quick on mobile connections."
+                    ]
+                },
+                {
+                    "heading": "Status",
+                    "paragraphs": [
+                        "You\u2019re looking at it. The code lives in my GitHub profile."
+                    ]
+                }
+            ],
+            "caseStudySummary": "",
+            "caseStudyTitle": "Personal Portfolio \u2014 Case study",
+            "category": "Personal Portfolio",
+            "description": "My own portfolio site \u2014 the one you\u2019re looking at. A single-page showcase of my services and projects, with a dark/light theme and a layout designed to load fast and read clearly on any screen.",
+            "githubUrl": "",
+            "id": "personal-portfolio",
+            "imageAlt": "Screenshot of Muhammad Huzaifa personal portfolio hero section",
+            "imageHeight": 408,
+            "imageJpg": "assets/projects/personal-portfolio.jpg",
+            "imagePositionTop": true,
+            "imageWebp": "assets/projects/personal-portfolio.webp",
+            "imageWidth": 880,
+            "liveUrl": "",
+            "techStack": [
+                "React",
+                "TypeScript",
+                "Tailwind CSS",
+                "Vite"
+            ],
+            "title": "Personal Portfolio",
+            "year": "2026"
+        },
+        {
+            "caseStudyMeta": "Console Application \u00b7 Academic Project \u00b7 2025",
+            "caseStudySections": [
+                {
+                    "heading": "What it is",
+                    "paragraphs": [
+                        "An academic / practice project: a C++ console program that simulates the core flows of a mobile-banking app \u2014 accounts, balances, and transfers \u2014 in a menu-driven terminal interface."
+                    ]
+                },
+                {
+                    "checkBullets": [
+                        "Object-oriented design in C++ \u2014 classes for accounts and transactions",
+                        "Input validation and flow control in a CLI",
+                        "Structuring a larger program into maintainable parts"
+                    ],
+                    "heading": "What it demonstrates"
+                },
+                {
+                    "heading": "Important note",
+                    "paragraphs": [
+                        "This is a learning simulator only. It is not affiliated with, endorsed by, or built for EasyPaisa, and it handles no real money or real accounts."
+                    ]
+                },
+                {
+                    "heading": "Status",
+                    "paragraphs": [
+                        "Repository link will be added here once published."
+                    ]
+                }
+            ],
+            "caseStudySummary": "",
+            "caseStudyTitle": "EasyPaisa Command Line \u2014 Case study",
+            "category": "Console Application",
+            "description": "An academic / practice project: a C++ console program that simulates core mobile-banking flows \u2014 accounts, balances, and transfers \u2014 built to practise object-oriented design.",
+            "githubUrl": "",
+            "id": "easypaisa-cli-cpp",
+            "liveUrl": "",
+            "note": "Academic simulator only \u2014 not affiliated with EasyPaisa.",
+            "techStack": [
+                "C++",
+                "OOP"
+            ],
+            "title": "EasyPaisa Command Line",
+            "year": "2025"
+        }
+    ],
+    "services": [
+        {
+            "contactType": "Full-stack web application",
+            "description": "Complete web applications, front to back, in the MERN stack.",
+            "iconName": "Code",
+            "id": "full-stack-development",
+            "included": [
+                "React frontend with responsive layout",
+                "Node.js & Express backend with REST APIs",
+                "MongoDB data modelling",
+                "Authentication & protected routes where needed"
+            ],
+            "title": "Full Stack Development"
+        },
+        {
+            "contactType": "Frontend / React build",
+            "description": "Fast, polished interfaces built as reusable components.",
+            "iconName": "Monitor",
+            "id": "frontend-react",
+            "included": [
+                "Component-based React builds with Vite",
+                "Tailwind CSS styling, mobile-first",
+                "Framer Motion interactions where they help",
+                "Forms, dashboards & listing interfaces"
+            ],
+            "title": "Frontend Development \u2014 React"
+        },
+        {
+            "contactType": "Backend / API development",
+            "description": "Reliable APIs and data layers your frontend can depend on.",
+            "iconName": "Server",
+            "id": "backend-api",
+            "included": [
+                "RESTful API design & implementation",
+                "Express routing & middleware",
+                "JWT authentication & authorisation",
+                "MongoDB schemas & queries"
+            ],
+            "title": "Backend & API Development"
+        },
+        {
+            "contactType": "Something else",
+            "description": "Turning designs and ideas into working, usable screens.",
+            "iconName": "PenTool",
+            "id": "ui-ux-implementation",
+            "included": [
+                "Pixel-faithful build from your design or brief",
+                "Accessible labels, focus states & semantics",
+                "Consistent spacing, type & colour system",
+                "Responsive behaviour at every width"
+            ],
+            "title": "UI/UX Implementation"
+        },
+        {
+            "contactType": "Bug fixing / performance",
+            "description": "Making existing pages load faster and feel snappier.",
+            "iconName": "Zap",
+            "id": "web-performance",
+            "included": [
+                "Load & rendering bottleneck review",
+                "Asset & bundle optimisation",
+                "Image and layout-shift fixes",
+                "Before / after checks on real devices"
+            ],
+            "title": "Web Performance"
+        },
+        {
+            "contactType": "Bug fixing / performance",
+            "description": "Tracking down what\u2019s broken \u2014 and fixing the cause, not the symptom.",
+            "iconName": "Wrench",
+            "id": "bug-fixing",
+            "included": [
+                "Reproduction & root-cause diagnosis",
+                "Frontend, API & data-layer fixes",
+                "Clear explanation of what went wrong",
+                "Regression check on related flows"
+            ],
+            "title": "Bug Fixing"
+        }
+    ],
+    "skills": [
+        {
+            "color": "#61DAFB",
+            "id": "react",
+            "name": "React",
+            "short": "Re"
+        },
+        {
+            "color": "#111111",
+            "id": "nextjs",
+            "name": "Next.js",
+            "short": "N"
+        },
+        {
+            "color": "#47A248",
+            "id": "mongodb",
+            "name": "MongoDB",
+            "short": "M"
+        },
+        {
+            "color": "#B7950B",
+            "id": "javascript",
+            "name": "JavaScript",
+            "short": "JS"
+        },
+        {
+            "color": "#E44D26",
+            "id": "html5",
+            "name": "HTML5",
+            "short": "5"
+        },
+        {
+            "color": "#1572B6",
+            "id": "css3",
+            "name": "CSS3",
+            "short": "3"
+        },
+        {
+            "color": "#3C873A",
+            "id": "nodejs",
+            "name": "Node.js",
+            "short": "JS"
+        },
+        {
+            "color": "#111111",
+            "id": "express",
+            "name": "Express",
+            "short": "ex"
+        },
+        {
+            "color": "#0284C7",
+            "id": "tailwind-css",
+            "name": "Tailwind CSS",
+            "short": "Tw"
+        },
+        {
+            "color": "#007ACC",
+            "id": "typescript",
+            "name": "TypeScript",
+            "short": "TS"
+        }
+    ]
+}

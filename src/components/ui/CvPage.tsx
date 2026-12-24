@@ -1,59 +1,11 @@
 import { useEffect, useRef } from 'react';
-import { PORTFOLIO_PROFILE } from '../../data/portfolio';
+import { assetUrl, type PortfolioContent } from '../../lib/content';
 
 interface CvPageProps {
   open: boolean;
+  content: PortfolioContent;
   onClose: () => void;
 }
-
-const SKILLS: Array<[string, string]> = [
-  [
-    'Frontend',
-    'React, Next.js, JavaScript, TypeScript, HTML5, CSS3, Tailwind CSS, Bootstrap',
-  ],
-  ['Backend', 'Node.js, Express, REST APIs, JWT authentication'],
-  ['Database', 'MongoDB'],
-  ['Tools', 'Git, GitHub, Vite'],
-  [
-    'Additional',
-    'Graphics design, mobile app development, hardware/software troubleshooting',
-  ],
-];
-
-const PROJECTS: Array<{
-  title: string;
-  year?: string;
-  detail: string;
-  stack: string;
-}> = [
-  {
-    title: 'GCT Website',
-    year: '2026',
-    detail:
-      'Institutional web portal for Government College of Technology Bhakkar.',
-    stack: 'React, Tailwind CSS, Vite',
-  },
-  {
-    title: 'EasyProperty Web Portal',
-    year: '2026',
-    detail:
-      'Real-estate platform with property search and filtering and a REST/JWT backend; UI/UX design showcased as PropertyTrust AI.',
-    stack: 'React, Node.js, MongoDB',
-  },
-  {
-    title: 'Personal Portfolio',
-    detail:
-      'Personal portfolio website with dark/light theme, animated sections, and contact workflow.',
-    stack: 'React, TypeScript, Tailwind CSS, Vite',
-  },
-  {
-    title: 'EasyPaisa Command Line',
-    year: '2025',
-    detail:
-      'Academic C++ console banking simulator built for OOP practice; not affiliated with EasyPaisa.',
-    stack: 'C++, OOP',
-  },
-];
 
 const EDUCATION: string[] = [
   'Diploma in Computer Information Technology — Government College of Technology Bhakkar (In progress, expected 2027)',
@@ -78,7 +30,8 @@ function CvSection({
   );
 }
 
-export function CvPage({ open, onClose }: CvPageProps) {
+export function CvPage({ open, content, onClose }: CvPageProps) {
+  const profile = content.profile;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const downloadRef = useRef<HTMLAnchorElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -120,13 +73,13 @@ export function CvPage({ open, onClose }: CvPageProps) {
             Curriculum Vitae
           </p>
           <p className="text-[13px] text-[var(--text-muted)]">
-            Muhammad Huzaifa — MERN Stack Developer
+            {profile.fullName} — {profile.roles[0]}
           </p>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <a
             ref={downloadRef}
-            href={PORTFOLIO_PROFILE.cvPdfUrl}
+            href={assetUrl(profile.cvPdfPath)}
             download="Muhammad-Huzaifa-CV.pdf"
             target="_blank"
             rel="noopener noreferrer"
@@ -162,44 +115,47 @@ export function CvPage({ open, onClose }: CvPageProps) {
             id="cv-title"
             className="font-display text-[28px] font-extrabold uppercase leading-none tracking-[0.02em] text-[#111] min-[561px]:text-[34px]"
           >
-            Muhammad <span className="text-[var(--accent)]">Huzaifa</span>
+            {profile.fullName.split(' ').slice(0, -1).join(' ') || profile.fullName}{' '}
+            <span className="text-[var(--accent)]">
+              {profile.fullName.split(' ').slice(-1)[0]}
+            </span>
           </h2>
           <p className="mt-2 text-[15px] font-bold uppercase tracking-[0.04em] text-[var(--accent)]">
-            MERN Stack Developer | Full Stack Developer
+            {profile.roles.join(' | ')}
           </p>
           <p className="mt-2.5 text-[13.5px] leading-[1.6] text-[#444]">
-            {PORTFOLIO_PROFILE.location} ·{' '}
+            {profile.location} ·{' '}
             <a
-              href={`mailto:${PORTFOLIO_PROFILE.email}`}
+              href={`mailto:${profile.email}`}
               className="text-[#111] underline decoration-dotted decoration-[#999] underline-offset-4 hover:text-[var(--accent)]"
             >
-              {PORTFOLIO_PROFILE.email}
+              {profile.email}
             </a>{' '}
             ·{' '}
             <a
-              href="tel:+923341365005"
+              href={`tel:${profile.phone.replace(/[^+0-9]/g, '')}`}
               className="text-[#111] underline decoration-dotted decoration-[#999] underline-offset-4 hover:text-[var(--accent)]"
             >
-              {PORTFOLIO_PROFILE.phone}
+              {profile.phone}
             </a>
             <br />
             GitHub:{' '}
             <a
-              href={PORTFOLIO_PROFILE.githubUrl}
+              href={profile.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[#111] underline decoration-dotted decoration-[#999] underline-offset-4 hover:text-[var(--accent)]"
             >
-              github.com/huzaifa0135
+              {profile.githubUrl.replace(/^https?:\/\//, '')}
             </a>{' '}
             · Portfolio:{' '}
             <a
-              href={PORTFOLIO_PROFILE.portfolioUrl}
+              href={profile.portfolioUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[#111] underline decoration-dotted decoration-[#999] underline-offset-4 hover:text-[var(--accent)]"
             >
-              huzaifa0135.github.io/my-Portfolio
+              {profile.portfolioUrl.replace(/^https?:\/\//, '')}
             </a>
           </p>
           <div className="mt-[18px] h-[3px] bg-[var(--accent)]" aria-hidden="true" />
@@ -220,17 +176,20 @@ export function CvPage({ open, onClose }: CvPageProps) {
 
           <CvSection title="Technical Skills">
             <div className="grid gap-1.5">
-              {SKILLS.map(([label, value]) => (
-                <p key={label}>
-                  <strong className="text-[#111]">{label}:</strong> {value}
-                </p>
-              ))}
+              <p>
+                <strong className="text-[#111]">Core technologies:</strong>{' '}
+                {content.skills.map((skill) => skill.name).join(', ')}
+              </p>
+              <p>
+                <strong className="text-[#111]">Services:</strong>{' '}
+                {content.services.map((service) => service.title).join(', ')}
+              </p>
             </div>
           </CvSection>
 
           <CvSection title="Projects">
-            {PROJECTS.map((project, index) => (
-              <div key={project.title} className="mb-3.5">
+            {content.projects.map((project, index) => (
+              <div key={project.id} className="mb-3.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                   <h4 className="font-display text-[15px] font-bold text-[#111]">
                     {index + 1}. {project.title}
@@ -241,9 +200,9 @@ export function CvPage({ open, onClose }: CvPageProps) {
                     </span>
                   )}
                 </div>
-                <p className="mt-[3px]">{project.detail}</p>
+                <p className="mt-[3px]">{project.description}</p>
                 <p className="text-[13px] font-semibold text-[#555]">
-                  {project.stack}
+                  {project.techStack.join(', ')}
                 </p>
               </div>
             ))}
@@ -265,9 +224,7 @@ export function CvPage({ open, onClose }: CvPageProps) {
             </CvSection>
             <CvSection title="Core Strengths">
               <p>
-                Full-stack development, React frontend, backend &amp; API
-                development, UI/UX implementation, web performance, bug
-                fixing.
+                {content.services.map((service) => service.title).join(', ')}.
               </p>
             </CvSection>
           </div>
