@@ -33,8 +33,15 @@ export function useTypewriter(
     return () => window.clearTimeout(timer);
   }, [startDelayMs]);
 
+  const [isHidden, setIsHidden] = useState(false);
   useEffect(() => {
-    if (!started || words.length === 0) return;
+    const onVisibility = () => setIsHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  useEffect(() => {
+    if (!started || isHidden || words.length === 0) return;
 
     const currentWord = words[wordIndex % words.length];
 
@@ -68,6 +75,7 @@ export function useTypewriter(
     return () => window.clearTimeout(timer);
   }, [
     started,
+    isHidden,
     words,
     wordIndex,
     displayText,

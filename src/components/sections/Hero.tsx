@@ -93,7 +93,7 @@ export function Hero({ profile, skills }: HeroProps) {
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-[12%] rounded-full bg-[var(--accent-glow)] blur-[60px]"
+              className="pointer-events-none absolute inset-[2%] rounded-full bg-[radial-gradient(circle,var(--accent-glow),transparent_65%)]"
             />
             <div className="absolute inset-[10%] z-[1] rounded-full border-2 border-[rgba(255,59,47,0.5)] bg-[var(--bg-surface)] p-2 shadow-[0_0_70px_var(--accent-glow)]">
               <picture>
