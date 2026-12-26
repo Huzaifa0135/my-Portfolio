@@ -58,6 +58,8 @@ function ProjectPhoto({
         height={project.imageHeight}
         loading="lazy"
         decoding="async"
+        fetchPriority="low"
+        sizes="(max-width: 639px) 72vw, 27rem"
         draggable={false}
         className={
           variant === 'dialog'
@@ -80,6 +82,8 @@ function ProjectPhoto({
         height={project.imageHeight}
         loading="lazy"
         decoding="async"
+        fetchPriority="low"
+        sizes="(max-width: 639px) 72vw, 27rem"
         draggable={false}
         className={
           variant === 'dialog'
@@ -111,6 +115,8 @@ export function Projects({ content }: ProjectsProps) {
   const [isCentreHovered, setIsCentreHovered] = useState(false);
   const [isCentreFocused, setIsCentreFocused] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
+  const [isOffScreen, setIsOffScreen] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -129,6 +135,7 @@ export function Projects({ content }: ProjectsProps) {
       isCentreHovered ||
       isCentreFocused ||
       isHidden ||
+      isOffScreen ||
       activeProject,
   );
 
@@ -145,6 +152,19 @@ export function Projects({ content }: ProjectsProps) {
     onChange();
     query.addEventListener('change', onChange);
     return () => query.removeEventListener('change', onChange);
+  }, []);
+
+  // Pause rotation work while the coverflow is off-screen (performance);
+  // it resumes by itself when scrolled back into view.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsOffScreen(!entry.isIntersecting),
+      { rootMargin: '120px' },
+    );
+    observer.observe(stage);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -266,6 +286,7 @@ export function Projects({ content }: ProjectsProps) {
             onPointerLeave={(e) => {
               if (dragStartX.current !== null) endDrag(e.clientX);
             }}
+            ref={stageRef}
             className="coverflow-stage relative mx-auto h-[500px] max-w-6xl cursor-grab touch-pan-y select-none active:cursor-grabbing sm:h-[524px]"
           >
             {slots.map((offset) => {

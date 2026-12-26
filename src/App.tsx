@@ -8,6 +8,7 @@ import { Projects } from './components/sections/Projects';
 import { Contact, type ContactPrefill } from './components/sections/Contact';
 import { CvPage } from './components/ui/CvPage';
 import { AdminPanel } from './components/admin/AdminPanel';
+import { Preloader } from './components/ui/Preloader';
 import {
   clearDraft,
   DEFAULT_CONTENT,
@@ -63,6 +64,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)]">
+      <Preloader />
       <a href="#main" className="skip-link">
         Skip to content
       </a>

@@ -41,18 +41,17 @@ function serviceCardVariants(
     x?: number;
     y?: number;
     scale: number;
-    filter: string;
   };
   if (isDesktop) {
     const column = index % 3;
     hidden =
       column === 0
-        ? { opacity: 0, x: -64, scale: 0.96, filter: 'blur(6px)' }
+        ? { opacity: 0, x: -64, scale: 0.96 }
         : column === 2
-          ? { opacity: 0, x: 64, scale: 0.96, filter: 'blur(6px)' }
-          : { opacity: 0, y: 36, scale: 0.96, filter: 'blur(6px)' };
+          ? { opacity: 0, x: 64, scale: 0.96 }
+          : { opacity: 0, y: 36, scale: 0.96 };
   } else {
-    hidden = index % 2 === 0 ? { opacity: 0, x: -64, scale: 0.96, filter: 'blur(6px)' } : { opacity: 0, x: 64, scale: 0.96, filter: 'blur(6px)' };
+    hidden = index % 2 === 0 ? { opacity: 0, x: -64, scale: 0.96 } : { opacity: 0, x: 64, scale: 0.96 };
   }
   return {
     hidden,
@@ -61,7 +60,6 @@ function serviceCardVariants(
       x: 0,
       y: 0,
       scale: 1,
-      filter: 'blur(0px)',
       transition: {
         duration: 0.85,
         ease: EASE_SERVICES,

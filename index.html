@@ -13,10 +13,20 @@
   <link rel="canonical" href="https://huzaifa0135.github.io/my-Portfolio/" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FF3B2F'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Outfit,Arial,sans-serif' font-weight='800' font-size='24' fill='white'%3EMH%3C/text%3E%3C/svg%3E" />
 
-  <!-- Google Fonts: exact families/weights from the tested version -->
+  <!-- Hero portrait first (responsive WebP), so the first screen is fast -->
+  <link rel="preload" as="image" type="image/webp" fetchpriority="high"
+    imagesrcset="%BASE_URL%assets/profile-480.webp 480w, %BASE_URL%assets/profile.webp 800w"
+    imagesizes="(max-width: 767px) 220px, 384px" />
+
+  <!-- Google Fonts: exact families/weights, loaded without blocking render -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  </noscript>
 </head>
 <body>
   <div id="root"></div>
